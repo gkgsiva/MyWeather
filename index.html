@@ -2331,6 +2331,17 @@
             message of every picture you share.</p>
         </div>
 
+        <div class="set-card" id="set-push-card" hidden>
+          <h3>Rain alerts</h3>
+          <p class="note">A notification when rain is on, or coming within about 90 minutes, at a place saved in
+            <a href="#myplaces">My places</a>. The server checks the forecast every 10 minutes; it is Open-Meteo's
+            model, not the radar, so rain can still miss or surprise you. Your saved places (names and spots) are kept
+            on the server for this.</p>
+          <label class="check"><input id="set-push" type="checkbox" /> Send rain alerts to this phone</label>
+          <label class="check"><input id="set-push-quiet" type="checkbox" checked /> Stay quiet from 10 pm to 6 am</label>
+          <p id="set-push-status" class="status" aria-live="polite"></p>
+        </div>
+
         <div class="set-card" id="set-menu-card">
           <h3>Menu</h3>
           <p class="note">Untick the screens you don't use. They leave the ☰ menu and Home's list; links to them from

@@ -6,6 +6,18 @@ import { WEB_PROXY } from "./route.js";
 
 export const HISTORY = [
   {
+    version: "1.28",
+    date: "29 Nov 2026",
+    groups: [
+      [
+        "Web version",
+        [
+          "**Rain alerts.** Settings → Rain alerts sends a notification to your phone when rain is on, or coming within about 90 minutes, at a place saved in My places. The server checks the forecast every 10 minutes (Open-Meteo's model, not the radar), tells you once per spell of rain per place, and stays quiet from 10 pm to 6 am unless you turn that off. On an iPhone, add MyWeather to the Home Screen first. The in-app rain notice on Home stays as it was.",
+        ],
+      ],
+    ],
+  },
+  {
     version: "1.26",
     date: "29 Nov 2026",
     groups: [
