@@ -296,6 +296,11 @@ secret and is skipped without it.
 
 The same list is on the app's **Info** screen (`js/info.js`); keep the two in step.
 
+### v1.27 (29 Nov 2026)
+- **Web version as a proper home-screen app** (`js/webapp.js`, `sw.js`, `server.js`): install hint (Android Chrome's `beforeinstallprompt` Install button; on iPhone a Share → Add to Home Screen note; both put off for 30 days with "Not now", hidden once installed; Info has an **Add to home screen** button), manifest `id`, maskable icons and shortcuts, and `apple-mobile-web-app-status-bar-style`.
+- **Offline**: the service worker now precaches every file of the app (the server fills `__FILES__` in `sw.js`), cache-first, one cache per deploy. Data requests (`/p/...`) are network first; the last good answer (≤120 kept, ≤4 MB each, cache `myweather-data`) is used when offline, on a 5xx, or after 6 s, and the page shows an "offline / data saved at …" strip.
+- **Update notice**: the new worker waits (no `skipWaiting`); a strip offers **Reload**, which switches and reloads. The worker is re-checked when the app returns to the foreground and hourly.
+
 ### v1.26 (29 Nov 2026)
 - **Clearer Weather Union list** (`js/wulist.js`): "Rain gauge" / "Not reporting" instead of a blank temperature, each row's age ("3 h ago"), and a note when the file is over 3 hours old (GitHub runs the scheduled workflow late). `scripts/weather_union.py` now stores `at` on every reading, kept for the carried-over Tamil Nadu ones.
 
@@ -504,7 +509,7 @@ The same app can run in a phone's browser, mainly for iPhone (Safari → Share �
 | `/p/<host>/<path>` | Same-origin copy of IMD (`mausam.imd.gov.in`, `reactjs.imd.gov.in`), Chennai Metro Water, `api.weather.com` and `api.waqi.info`, which send no CORS header or need a secret. Only these hosts (and, for IMD and Wunderground, only the paths the app uses) are allowed. |
 | `/frame?url=` | Wunderground, the Kea blog, Chennai Metro Water and CPCB pages for the app's frames, without the headers that forbid framing, ads hidden, run in a sandbox so they can't read the app's own data. Best effort: a big site may still not work, so the "Open on…" links stay. |
 | `/js/config.js` | Generated: tells the page the proxy exists, and that a Wunderground key is built in when `WEATHER_API_KEY` is set. |
-| `/sw.js`, `/manifest.webmanifest` | Offline shell and home-screen app. |
+| `/sw.js`, `/manifest.webmanifest` | Offline shell (every app file kept on the phone), last-answer cache for `/p/` data, home-screen app. `sw.js` gets `__BUILD__` and `__FILES__` filled in. |
 
 `js/webproxy.js` (loaded first by `js/app.js`) sends the app's requests to those paths; it does nothing in the Android app or when `config.js` has no `WEB_PROXY`. Android-only parts are left out on the web (home-screen widgets, the APK update check); sharing uses the phone's share sheet (`navigator.share`) or a download.
 
