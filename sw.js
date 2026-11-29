@@ -22,7 +22,7 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(req.url);
   // Only the app's own files; data (/p/), frames and other sites go straight to the network.
   if (req.method !== "GET" || url.origin !== location.origin) return;
-  if (url.pathname.startsWith("/p/") || url.pathname.startsWith("/frame") || url.pathname === "/healthz") return;
+  if (url.pathname.startsWith("/p/") || url.pathname.startsWith("/frame") || url.pathname.startsWith("/data/") || url.pathname === "/healthz") return;
   e.respondWith(
     fetch(req)
       .then((res) => {

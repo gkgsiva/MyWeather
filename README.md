@@ -296,6 +296,9 @@ secret and is skipped without it.
 
 The same list is on the app's **Info** screen (`js/info.js`); keep the two in step.
 
+### v1.27 (29 Nov 2026)
+- **Web version refreshes its own data** (`feeds.js`, `server.js`, `js/webproxy.js`): GitHub runs the scheduled data workflows only every 6-8 hours, so on the Heroku site Weather Union and the TN-SMART rain gauges went stale. The server now reads both itself every `REFRESH_MINUTES` (default 120 = 2 hours) and serves them at `/data/weatherunion/` and `/data/tnsmart/`. If the server has no `WEATHER_UNION_KEY`, hasn't read yet or its reading is over 3 hours old, the data branch's copy is served; if the server has no TN-SMART file the page asks TN-SMART itself. The Android app is unchanged.
+
 ### v1.26 (29 Nov 2026)
 - **Clearer Weather Union list** (`js/wulist.js`): "Rain gauge" / "Not reporting" instead of a blank temperature, each row's age ("3 h ago"), and a note when the file is over 3 hours old (GitHub runs the scheduled workflow late). `scripts/weather_union.py` now stores `at` on every reading, kept for the carried-over Tamil Nadu ones.
 
@@ -505,6 +508,7 @@ The same app can run in a phone's browser, mainly for iPhone (Safari → Share �
 | --- | --- |
 | `/p/<host>/<path>` | Same-origin copy of IMD (`mausam.imd.gov.in`, `reactjs.imd.gov.in`), Chennai Metro Water, `api.weather.com` and `api.waqi.info`, which send no CORS header or need a secret. Only these hosts (and, for IMD and Wunderground, only the paths the app uses) are allowed. |
 | `/frame?url=` | Wunderground, the Kea blog, Chennai Metro Water and CPCB pages for the app's frames, without the headers that forbid framing, ads hidden, run in a sandbox so they can't read the app's own data. Best effort: a big site may still not work, so the "Open on…" links stay. |
+| `/data/weatherunion/*.json`, `/data/tnsmart/hourly_rainfall_<day>.json` | Weather Union readings and TN-SMART gauge files the server refreshes itself every `REFRESH_MINUTES` (see below), falling back to the `data` branch / TN-SMART. |
 | `/js/config.js` | Generated: tells the page the proxy exists, and that a Wunderground key is built in when `WEATHER_API_KEY` is set. |
 | `/sw.js`, `/manifest.webmanifest` | Offline shell and home-screen app. |
 
@@ -516,11 +520,13 @@ The same app can run in a phone's browser, mainly for iPhone (Safari → Share �
 heroku create my-weather-app              # or use the repo's app.json: heroku button / "New → Import from GitHub"
 heroku config:set WEATHER_API_KEY=...     # optional: Wunderground key, kept on the server only
 heroku config:set WAQI_TOKEN=...          # optional: WAQI token (not used by a screen yet)
+heroku config:set WEATHER_UNION_KEY=...   # optional: lets the server read Weather Union itself (stays on the server)
+heroku config:set REFRESH_MINUTES=120     # optional: how often the server refreshes data (default 120 = 2 hours)
 git push heroku main                      # or connect the GitHub repo in the Heroku dashboard
 heroku open
 ```
 
-The keys are Heroku config vars; they are never committed or sent to the page (the proxy adds them to the request). Without `WEATHER_API_KEY`, paste a key on the Wunderground screen as in the app. `WEATHER_UNION_KEY` is only used by the GitHub workflow that writes the data branch, so Heroku doesn't need it. On an iPhone open the Heroku address in Safari, tap Share → **Add to Home Screen**. A free dyno sleeps when idle, so the first open can take several seconds; use a Basic dyno to avoid that. Each deploy gets a new offline cache automatically.
+The keys are Heroku config vars; they are never committed or sent to the page (the proxy adds them to the request). Without `WEATHER_API_KEY`, paste a key on the Wunderground screen as in the app. With `WEATHER_UNION_KEY` set, the server reads Weather Union's stations itself and keeps the TN-SMART rain gauge files fresh, every `REFRESH_MINUTES` (default 120 minutes, minimum 5); without it Weather Union comes from the `data` branch (written by the GitHub workflow, which also uses the key). Weather Union allows 1,000 calls a day; the server stays under `WEATHER_UNION_DAILY_CALLS` (default 800) by spacing readings out, and one Chennai reading is about 28 calls. To change the interval: Heroku dashboard → your app → **Settings → Config Vars → Reveal Config Vars**, edit `REFRESH_MINUTES` (or `heroku config:set REFRESH_MINUTES=60`); the app restarts and uses it. On an iPhone open the Heroku address in Safari, tap Share → **Add to Home Screen**. A free dyno sleeps when idle, so the first open can take several seconds; use a Basic dyno to avoid that. Each deploy gets a new offline cache automatically.
 
 ## Run locally
 

@@ -6,6 +6,18 @@ import { WEB_PROXY } from "./route.js";
 
 export const HISTORY = [
   {
+    version: "1.27",
+    date: "29 Nov 2026",
+    groups: [
+      [
+        "Web version",
+        [
+          "**Fresher data on the website.** The web server now reads Weather Union and the TN-SMART rain gauges itself, every 2 hours by default (you can change it in Heroku's Config Vars as REFRESH_MINUTES), instead of waiting for GitHub's slow schedule. If the server can't, it falls back to the old copies. The Android app is unchanged.",
+        ],
+      ],
+    ],
+  },
+  {
     version: "1.26",
     date: "29 Nov 2026",
     groups: [

@@ -8,6 +8,9 @@
 //    Water or CPCB that forbids framing, shown in the app's frames. It runs
 //    in a sandbox with no access to the app's own data.
 //
+//  - /data/...         Weather Union readings and TN-SMART rain gauge files the
+//    server refreshes itself every REFRESH_MINUTES (feeds.js).
+//
 // This does what the Android app's FrameProxy does. Settings are environment
 // variables (Heroku config vars): see the README.
 "use strict";
@@ -17,6 +20,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const zlib = require("node:zlib");
 const crypto = require("node:crypto");
+const feeds = require("./feeds");
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT) || 3000;
@@ -274,6 +278,7 @@ const server = http.createServer((req, res) => {
     return res.end("ok");
   }
   if (pathname.startsWith("/p/")) return void handleProxy(req, res, u.pathname, u.search);
+  if (pathname.startsWith("/data/")) return void feeds.handleData(req, res, pathname, serveFile);
   if (pathname === "/frame") return void handleFrame(req, res, u.search, origin);
   // Heroku's router sends http and https; ask phones to use https for the home-screen app.
   if (proto === "http" && !/^(localhost|127\.|\[::1\])/.test(req.headers.host || "")) {
@@ -283,4 +288,7 @@ const server = http.createServer((req, res) => {
   serveStatic(req, res, pathname);
 });
 
-server.listen(PORT, () => console.log(`MyWeather web on :${PORT} (build ${BUILD})`));
+server.listen(PORT, () => {
+  console.log(`MyWeather web on :${PORT} (build ${BUILD})`);
+  feeds.start();
+});
