@@ -296,6 +296,9 @@ secret and is skipped without it.
 
 The same list is on the app's **Info** screen (`js/info.js`); keep the two in step.
 
+### v1.26 (29 Nov 2026)
+- **Clearer Weather Union list** (`js/wulist.js`): "Rain gauge" / "Not reporting" instead of a blank temperature, each row's age ("3 h ago"), and a note when the file is over 3 hours old (GitHub runs the scheduled workflow late). `scripts/weather_union.py` now stores `at` on every reading, kept for the carried-over Tamil Nadu ones.
+
 ### v1.25 (29 Nov 2026)
 - **Weather Union stations list** (`#wulist`, Radar & sky menu, `js/wulist.js`): one plain list of every Weather Union station and rain gauge from `latest.json`, with Chennai / Whole Tamil Nadu, a kind filter (all, weather stations, rain gauges, raining now), a name search and Share.
 

@@ -6,6 +6,18 @@ import { WEB_PROXY } from "./route.js";
 
 export const HISTORY = [
   {
+    version: "1.26",
+    date: "29 Nov 2026",
+    groups: [
+      [
+        "Weather Union",
+        [
+          "**Clearer Weather Union list.** Rain gauges now say \"Rain gauge\" and weather stations that send nothing say \"Not reporting\" instead of a blank dash. Each row shows how old its reading is, and a note appears when the readings are several hours old.",
+        ],
+      ],
+    ],
+  },
+  {
     version: "1.25",
     date: "29 Nov 2026",
     groups: [
