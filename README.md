@@ -296,6 +296,9 @@ secret and is skipped without it.
 
 The same list is on the app's **Info** screen (`js/info.js`); keep the two in step.
 
+### v1.28 (29 Nov 2026)
+- **Rain alerts on the web version** (`push.js`, `js/pushalerts.js`, `sw.js`, Settings → Rain alerts): Web Push notifications when rain is on or within 90 minutes at a place saved in My places. `push.js` (no dependencies; VAPID and RFC 8291 encryption with `node:crypto`) stores each phone's push address and a copy of its places, and every 10 minutes asks Open-Meteo for the next 90 minutes of 15-minute rain (0.2 mm or more counts), then notifies once per place until it has been dry again (or 3 hours). Quiet from 10 pm to 6 am IST by default. Needs the Heroku config vars `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` (make them with `node scripts/vapid.mjs`); without them the Settings card says so and nothing is sent. `REDIS_URL` (Heroku Key-Value Store) is optional and keeps the phones across restarts. Tests: `node scripts/test-push.mjs`.
+
 ### v1.27 (29 Nov 2026)
 - **Web version as a proper home-screen app** (`js/webapp.js`, `sw.js`, `server.js`): install hint (Android Chrome's `beforeinstallprompt` Install button; on iPhone a Share → Add to Home Screen note; both put off for 30 days with "Not now", hidden once installed; Info has an **Add to home screen** button), manifest `id`, maskable icons and shortcuts, and `apple-mobile-web-app-status-bar-style`.
 - **Offline**: the service worker now precaches every file of the app (the server fills `__FILES__` in `sw.js`), cache-first, one cache per deploy. Data requests (`/p/...`) are network first; the last good answer (≤120 kept, ≤4 MB each, cache `myweather-data`) is used when offline, on a 5xx, or after 6 s, and the page shows an "offline / data saved at …" strip.
@@ -524,6 +527,23 @@ heroku open
 ```
 
 The keys are Heroku config vars; they are never committed or sent to the page (the proxy adds them to the request). Without `WEATHER_API_KEY`, paste a key on the Wunderground screen as in the app. `WEATHER_UNION_KEY` is only used by the GitHub workflow that writes the data branch, so Heroku doesn't need it. On an iPhone open the Heroku address in Safari, tap Share → **Add to Home Screen**. A free dyno sleeps when idle, so the first open can take several seconds; use a Basic dyno to avoid that. Each deploy gets a new offline cache automatically.
+
+### Rain alerts (web push)
+
+Settings → **Rain alerts** sends a notification when rain is on, or coming within about 90 minutes, at a place saved in My places. Set up once:
+
+```sh
+node scripts/vapid.mjs                   # prints the heroku config:set line with a fresh key pair
+heroku config:set VAPID_PUBLIC_KEY=... VAPID_PRIVATE_KEY=...       # from that output; the private key stays secret
+heroku config:set VAPID_SUBJECT=mailto:you@example.com             # optional contact address for push services
+heroku addons:create heroku-redis:mini                              # optional: sets REDIS_URL so phones survive restarts
+```
+
+- Without the two VAPID vars the server answers "not set up" and sends nothing. Never commit them.
+- Without `REDIS_URL` the phones' push addresses live in a temp file, which Heroku wipes at least once a day when it restarts the dyno; each phone sends its address and places again whenever MyWeather opens, but alerts stop until then. With `REDIS_URL` (Heroku Key-Value Store, any plan) they persist.
+- The check runs inside the web dyno every 10 minutes, so the dyno must be awake: a free/Eco dyno sleeps after 30 minutes without visits and sends nothing meanwhile. Use a Basic dyno (or ping `/healthz` from an uptime monitor).
+- iPhone: only works once MyWeather is added to the Home Screen (iOS 16.4+); the toggle asks for notification permission.
+- The server holds each phone's saved places (names and coordinates) for the check; turning the toggle off removes them. Quiet hours are 10 pm to 6 am IST.
 
 ## Run locally
 
