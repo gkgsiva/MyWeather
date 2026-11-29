@@ -663,7 +663,7 @@ export function rainCentre(mask, p, w, h) {
 function setTiles() {
   box.classList.toggle("dark-tiles", isDark());
   if (tiles) return;
-  tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { referrerPolicy: "origin",
     maxZoom: 14,
     attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · radar: IMD',
   }).addTo(map);
