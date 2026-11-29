@@ -1,0 +1,71 @@
+name: Model score
+
+# Every morning (about 9 AM IST) saves the rain forecasts of the six Model
+# charts models for the next three rain days, and scores the rain days that
+# have ended against what the TN-SMART rain gauges recorded
+# (scripts/model_score.py). Publishes modelscore/scores.json (and the saved
+# forecasts in modelscore/snap/) on the `data` branch for the app's
+# "Model rain scores" screen. No key is needed. Shares the `data` branch with
+# the other data workflows.
+
+on:
+  schedule:
+    - cron: "35 3 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths: ["scripts/model_score.py", ".github/workflows/model-score.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-branch
+  cancel-in-progress: false
+
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the data branch
+        run: |
+          if git ls-remote --exit-code --heads origin data >/dev/null; then
+            git fetch --depth 1 origin data
+            git worktree add data FETCH_HEAD
+          else
+            mkdir -p data
+          fi
+          mkdir -p data/modelscore
+
+      - name: Save forecasts and score
+        id: read
+        run: |
+          flags=""
+          if [ "${{ github.event_name }}" != schedule ]; then flags="--verbose"; fi
+          changed=$(python3 scripts/model_score.py data/modelscore $flags)
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          ls -l data/modelscore data/modelscore/snap
+          if [ "${{ github.event_name }}" = pull_request ] && [ -f data/modelscore/scores.json ]; then head -c 600 data/modelscore/scores.json; echo; fi
+
+      # On a pull request the script is only tried, never published.
+      - name: Publish to the data branch
+        if: steps.read.outputs.changed != '' && github.event_name != 'pull_request'
+        working-directory: data
+        run: |
+          rm -rf .git-new && mkdir .git-new
+          for d in */; do # every folder, so no workflow drops another's
+            if [ -d "$d" ]; then cp -r "$d" .git-new/; fi
+          done
+          cat > .git-new/README.md <<'MD'
+          Data for the MyWeather app, written by the "IMD daily report", "IMD cyclone bulletin", "Weather Union readings" and "Model score" workflows on main.
+          This branch is rewritten on every run; don't commit to it by hand.
+          MD
+          cd .git-new
+          git init -q -b data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Model score"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data

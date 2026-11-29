@@ -23,9 +23,28 @@ if (WEB_PROXY) {
     return null;
   };
 
+  // Data the server refreshes itself (server.js /data/, feeds.js): Weather Union
+  // and the TN-SMART rain gauge files. If the server has none, the page asks the
+  // original place (the data branch, TN-SMART) as the Android app does.
+  const FEEDS = [
+    ["https://raw.githubusercontent.com/gkgsiva/MyWeather/data/weatherunion/", "/data/weatherunion/"],
+    ["https://beta-tnsmart.rimes.int/Rainfall_Python_IDW/Hourly_json/", "/data/tnsmart/"],
+  ];
+  const viaFeed = (href) => {
+    for (const [from, to] of FEEDS) if (href.startsWith(from)) return to + href.slice(from.length).split("?")[0];
+    return null;
+  };
+
   const realFetch = window.fetch.bind(window);
   window.fetch = (input, init) => {
     const href = typeof input === "string" ? input : input instanceof URL ? input.href : input?.url;
+    const feed = href && viaFeed(href);
+    if (feed) {
+      return realFetch(feed, { cache: "no-store" }).then(
+        (r) => (r.ok ? r : realFetch(input, init)),
+        () => realFetch(input, init)
+      );
+    }
     const local = href && viaProxy(href);
     if (!local) return realFetch(input, init);
     return realFetch(input instanceof Request ? new Request(local, input) : local, init);

@@ -9,7 +9,7 @@ import { RADARS } from "./radarmap.js";
 import { bindSaver } from "./datasaver.js";
 import { currentTheme, setTheme } from "./theme.js";
 import { shareImage, watermarkLines, watermark } from "./share.js";
-import { routeParams } from "./route.js";
+import { routeParams, WEB_PROXY } from "./route.js";
 
 const $ = (id) => document.getElementById(id);
 const status = $("set-status");
@@ -383,6 +383,51 @@ function initBackup() {
   });
 }
 
+// ---- Rain alerts (web version) ----
+
+function initPush() {
+  if (!WEB_PROXY) return;
+  $("set-push-card").hidden = false;
+  const box = $("set-push");
+  const quiet = $("set-push-quiet");
+  const out = $("set-push-status");
+  const tell = (t, error = false) => {
+    out.textContent = t;
+    out.className = error ? "status error" : "status";
+  };
+  import("./pushalerts.js").then((m) => {
+    const why = m.support();
+    box.checked = m.isOn() && Notification.permission === "granted";
+    quiet.checked = m.quietAtNight();
+    if (why !== "ok") {
+      box.disabled = quiet.disabled = true;
+      return tell(why);
+    }
+    if (box.checked) tell("On. Alerts follow the places in My places.");
+    box.addEventListener("change", async () => {
+      box.disabled = true;
+      tell(box.checked ? "Setting up…" : "Turning off…");
+      try {
+        if (box.checked) {
+          await m.enable();
+          tell("On. You'll be told when rain is on or coming at a saved place. Keep this app on your Home Screen.");
+        } else {
+          await m.disable();
+          tell("Off.");
+        }
+      } catch (e) {
+        box.checked = false;
+        tell(e.message || String(e), true);
+      }
+      box.disabled = false;
+    });
+    quiet.addEventListener("change", () => {
+      m.setQuiet(quiet.checked);
+      m.sync();
+    });
+  });
+}
+
 // ---- Screen ----
 
 export function initSettings() {
@@ -394,6 +439,7 @@ export function initSettings() {
   initShareLook();
   initMenu();
   initBackup();
+  initPush();
 }
 
 export function showSettings() {

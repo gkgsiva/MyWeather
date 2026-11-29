@@ -62,11 +62,11 @@ jobs:
         working-directory: data
         run: |
           rm -rf .git-new && mkdir .git-new
-          for d in daily-report cyclone weatherunion temperature; do
+          for d in */; do # every folder, so no workflow drops another's
             if [ -d "$d" ]; then cp -r "$d" .git-new/; fi
           done
           cat > .git-new/README.md <<'MD'
-          Data for the MyWeather app, written by the "IMD daily report", "IMD cyclone bulletin" and "Weather Union readings" workflows on main.
+          Data for the MyWeather app, written by the "IMD daily report", "IMD cyclone bulletin", "Weather Union readings" and "Model score" workflows on main.
           This branch is rewritten on every run; don't commit to it by hand.
           MD
           cd .git-new

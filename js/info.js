@@ -19,6 +19,42 @@ export const HISTORY = [
     ],
   },
   {
+    version: "1.30",
+    date: "29 Nov 2026",
+    groups: [
+      [
+        "Model charts",
+        [
+          "**Model rain scores** (Now menu). Which of the six models has forecast the rain best? Every morning the app saves each model's forecast for the next three rain days, and when a rain day ends it checks them against what the TN-SMART rain gauges recorded, for Chennai or all Tamil Nadu. It ranks the models by a simple score (100% = matched the gauges), shows how far off each was in mm and how often it got \"rain or dry\" right, and can be shared as a picture. Until a week of rain days has been scored the screen says it is still collecting data.",
+        ],
+      ],
+    ],
+  },
+  {
+    version: "1.29",
+    date: "29 Nov 2026",
+    groups: [
+      [
+        "Web version",
+        [
+          "**Fresher data on the website.** The web server now reads Weather Union and the TN-SMART rain gauges itself, every 2 hours by default (you can change it in Heroku's Config Vars as REFRESH_MINUTES), instead of waiting for GitHub's slow schedule. If the server can't, it falls back to the old copies. The Android app is unchanged.",
+        ],
+      ],
+    ],
+  },
+  {
+    version: "1.28",
+    date: "29 Nov 2026",
+    groups: [
+      [
+        "Web version",
+        [
+          "**Rain alerts.** Settings → Rain alerts sends a notification to your phone when rain is on, or coming within about 90 minutes, at a place saved in My places. The server checks the forecast every 10 minutes (Open-Meteo's model, not the radar), tells you once per spell of rain per place, and stays quiet from 10 pm to 6 am unless you turn that off. On an iPhone, add MyWeather to the Home Screen first. The in-app rain notice on Home stays as it was.",
+        ],
+      ],
+    ],
+  },
+  {
     version: "1.27",
     date: "29 Nov 2026",
     groups: [

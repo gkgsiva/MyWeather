@@ -38,6 +38,7 @@ const VIEWS = {
   season: { title: "MyWeather · Rain season", load: () => import("./season.js"), init: "initSeason", show: "showSeason", hide: "hideSeason" },
   monthcard: { title: "MyWeather · Month card", load: () => import("./monthcard.js"), init: "initMonthCard", show: "showMonthCard" },
   weatherunion: { title: "MyWeather · Neighbourhood weather", load: () => import("./weatherunion.js"), init: "initWeatherUnion", show: "showWeatherUnion" },
+  modelscore: { title: "MyWeather · Model rain scores", load: () => import("./modelscore.js"), init: "initModelScore", show: "showModelScore" },
   wulist: { title: "MyWeather · Weather Union stations", load: () => import("./wulist.js"), init: "initWuList", show: "showWuList" },
   seasoncard: { title: "MyWeather · Season card", load: () => import("./seasoncard.js"), init: "initSeasonCard", show: "showSeasonCard" },
   compare: { title: "MyWeather · Compare stations", load: () => import("./compare.js"), init: "initCompare", show: "showCompare", hide: "hideCompare" },
@@ -59,6 +60,9 @@ const VIEWS = {
   errors: { title: "MyWeather · Problem log", name: "Problem log", load: () => import("./errorsview.js"), init: "initErrors", show: "showErrors" },
 };
 const started = new Set();
+
+// Rain alerts (web version): re-send the saved places to the server on start.
+if (localStorage.getItem("myweather.pushalerts")) import("./pushalerts.js").then((m) => m.initPushAlerts(), () => {});
 
 // Hamburger menu: opens under the header bar; closes on a pick, a tap
 // outside, or Escape.

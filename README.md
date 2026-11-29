@@ -301,6 +301,15 @@ The same list is on the app's **Info** screen (`js/info.js`); keep the two in st
 - **Temperature cards** (`#tempcards`, `js/tempcards.js`): hottest and coolest places, a panel for each district you pick, and a month-so-far card (against last month), as pictures to share.
 - Data: TN-SMART publishes no temperature, so the values are Open-Meteo model readings (marked as modelled), kept hourly on the `data` branch (`temperature/` via `scripts/tn_temperature.py` and the "TN temperature" workflow; the first run fills 31 days), with Weather Union's real stations mixed in (purple). If the stored file is old the phone asks Open-Meteo itself. Shared code is in `js/tempdata.js`.
 
+### v1.30 (29 Nov 2026)
+- **Model rain scores** (`#modelscore`, Now menu, `js/modelscore.js`, `js/scorecalc.js`): scores the six Model charts models against the TN-SMART gauges. `scripts/model_score.py` (workflow `model-score.yml`, daily 09:05 IST) saves each day's forecast of the next three rain days at Chennai and 26 spots across Tamil Nadu (`modelscore/snap/` on the `data` branch), and once a rain day has ended writes the gauge means (within 15 km of Chennai, 25 km elsewhere) beside the forecasts in `modelscore/scores.json` (75 days kept). The app scores it: per point and day 100% less |forecast − rain| against max(forecast, rain) + 2.5 mm, plus mean miss in mm and "rain (≥ 2.5 mm) or dry" hit rate; Chennai or Tamil Nadu, forecast 1/2/3 days ahead or all, all days or only days it rained. "Collecting data" until 3 rain days are scored (early look), a full ranking at 7. The other data workflows now keep every folder of the `data` branch, not a fixed list.
+
+### v1.29 (29 Nov 2026)
+- **Web version refreshes its own data** (`feeds.js`, `server.js`, `js/webproxy.js`): GitHub runs the scheduled data workflows only every 6-8 hours, so on the Heroku site Weather Union and the TN-SMART rain gauges went stale. The server now reads both itself every `REFRESH_MINUTES` (default 120 = 2 hours) and serves them at `/data/weatherunion/` and `/data/tnsmart/`. If the server has no `WEATHER_UNION_KEY`, hasn't read yet or its reading is over 3 hours old, the data branch's copy is served; if the server has no TN-SMART file the page asks TN-SMART itself. The Android app is unchanged.
+
+### v1.28 (29 Nov 2026)
+- **Rain alerts on the web version** (`push.js`, `js/pushalerts.js`, `sw.js`, Settings → Rain alerts): Web Push notifications when rain is on or within 90 minutes at a place saved in My places. `push.js` (no dependencies; VAPID and RFC 8291 encryption with `node:crypto`) stores each phone's push address and a copy of its places, and every 10 minutes asks Open-Meteo for the next 90 minutes of 15-minute rain (0.2 mm or more counts), then notifies once per place until it has been dry again (or 3 hours). Quiet from 10 pm to 6 am IST by default. Needs the Heroku config vars `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` (make them with `node scripts/vapid.mjs`); without them the Settings card says so and nothing is sent. `REDIS_URL` (Heroku Key-Value Store) is optional and keeps the phones across restarts. Tests: `node scripts/test-push.mjs`.
+
 ### v1.27 (29 Nov 2026)
 - **Web version as a proper home-screen app** (`js/webapp.js`, `sw.js`, `server.js`): install hint (Android Chrome's `beforeinstallprompt` Install button; on iPhone a Share → Add to Home Screen note; both put off for 30 days with "Not now", hidden once installed; Info has an **Add to home screen** button), manifest `id`, maskable icons and shortcuts, and `apple-mobile-web-app-status-bar-style`.
 - **Offline**: the service worker now precaches every file of the app (the server fills `__FILES__` in `sw.js`), cache-first, one cache per deploy. Data requests (`/p/...`) are network first; the last good answer (≤120 kept, ≤4 MB each, cache `myweather-data`) is used when offline, on a 5xx, or after 6 s, and the page shows an "offline / data saved at …" strip.
@@ -513,6 +522,7 @@ The same app can run in a phone's browser, mainly for iPhone (Safari → Share �
 | --- | --- |
 | `/p/<host>/<path>` | Same-origin copy of IMD (`mausam.imd.gov.in`, `reactjs.imd.gov.in`), Chennai Metro Water, `api.weather.com` and `api.waqi.info`, which send no CORS header or need a secret. Only these hosts (and, for IMD and Wunderground, only the paths the app uses) are allowed. |
 | `/frame?url=` | Wunderground, the Kea blog, Chennai Metro Water and CPCB pages for the app's frames, without the headers that forbid framing, ads hidden, run in a sandbox so they can't read the app's own data. Best effort: a big site may still not work, so the "Open on…" links stay. |
+| `/data/weatherunion/*.json`, `/data/tnsmart/hourly_rainfall_<day>.json` | Weather Union readings and TN-SMART gauge files the server refreshes itself every `REFRESH_MINUTES` (see below), falling back to the `data` branch / TN-SMART. |
 | `/js/config.js` | Generated: tells the page the proxy exists, and that a Wunderground key is built in when `WEATHER_API_KEY` is set. |
 | `/sw.js`, `/manifest.webmanifest` | Offline shell (every app file kept on the phone), last-answer cache for `/p/` data, home-screen app. `sw.js` gets `__BUILD__` and `__FILES__` filled in. |
 
@@ -524,11 +534,30 @@ The same app can run in a phone's browser, mainly for iPhone (Safari → Share �
 heroku create my-weather-app              # or use the repo's app.json: heroku button / "New → Import from GitHub"
 heroku config:set WEATHER_API_KEY=...     # optional: Wunderground key, kept on the server only
 heroku config:set WAQI_TOKEN=...          # optional: WAQI token (not used by a screen yet)
+heroku config:set WEATHER_UNION_KEY=...   # optional: lets the server read Weather Union itself (stays on the server)
+heroku config:set REFRESH_MINUTES=120     # optional: how often the server refreshes data (default 120 = 2 hours)
 git push heroku main                      # or connect the GitHub repo in the Heroku dashboard
 heroku open
 ```
 
-The keys are Heroku config vars; they are never committed or sent to the page (the proxy adds them to the request). Without `WEATHER_API_KEY`, paste a key on the Wunderground screen as in the app. `WEATHER_UNION_KEY` is only used by the GitHub workflow that writes the data branch, so Heroku doesn't need it. On an iPhone open the Heroku address in Safari, tap Share → **Add to Home Screen**. A free dyno sleeps when idle, so the first open can take several seconds; use a Basic dyno to avoid that. Each deploy gets a new offline cache automatically.
+The keys are Heroku config vars; they are never committed or sent to the page (the proxy adds them to the request). Without `WEATHER_API_KEY`, paste a key on the Wunderground screen as in the app. With `WEATHER_UNION_KEY` set, the server reads Weather Union's stations itself and keeps the TN-SMART rain gauge files fresh, every `REFRESH_MINUTES` (default 120 minutes, minimum 5); without it Weather Union comes from the `data` branch (written by the GitHub workflow, which also uses the key). Weather Union allows 1,000 calls a day; the server stays under `WEATHER_UNION_DAILY_CALLS` (default 800) by spacing readings out, and one Chennai reading is about 28 calls. To change the interval: Heroku dashboard → your app → **Settings → Config Vars → Reveal Config Vars**, edit `REFRESH_MINUTES` (or `heroku config:set REFRESH_MINUTES=60`); the app restarts and uses it. On an iPhone open the Heroku address in Safari, tap Share → **Add to Home Screen**. A free dyno sleeps when idle, so the first open can take several seconds; use a Basic dyno to avoid that. Each deploy gets a new offline cache automatically.
+
+### Rain alerts (web push)
+
+Settings → **Rain alerts** sends a notification when rain is on, or coming within about 90 minutes, at a place saved in My places. Set up once:
+
+```sh
+node scripts/vapid.mjs                   # prints the heroku config:set line with a fresh key pair
+heroku config:set VAPID_PUBLIC_KEY=... VAPID_PRIVATE_KEY=...       # from that output; the private key stays secret
+heroku config:set VAPID_SUBJECT=mailto:you@example.com             # optional contact address for push services
+heroku addons:create heroku-redis:mini                              # optional: sets REDIS_URL so phones survive restarts
+```
+
+- Without the two VAPID vars the server answers "not set up" and sends nothing. Never commit them.
+- Without `REDIS_URL` the phones' push addresses live in a temp file, which Heroku wipes at least once a day when it restarts the dyno; each phone sends its address and places again whenever MyWeather opens, but alerts stop until then. With `REDIS_URL` (Heroku Key-Value Store, any plan) they persist.
+- The check runs inside the web dyno every 10 minutes, so the dyno must be awake: a free/Eco dyno sleeps after 30 minutes without visits and sends nothing meanwhile. Use a Basic dyno (or ping `/healthz` from an uptime monitor).
+- iPhone: only works once MyWeather is added to the Home Screen (iOS 16.4+); the toggle asks for notification permission.
+- The server holds each phone's saved places (names and coordinates) for the check; turning the toggle off removes them. Quiet hours are 10 pm to 6 am IST.
 
 ## Run locally
 

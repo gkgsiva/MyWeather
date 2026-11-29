@@ -9,6 +9,27 @@
       "description": "Wunderground (api.weather.com) key. Stays on the server; the page never sees it. Optional: without it, enter a key on the Wunderground screen.",
       "required": false
     },
+    "WEATHER_UNION_KEY": {
+      "description": "Weather Union API key. Stays on the server; the server reads Weather Union itself. Optional: without it the data branch copy is used.",
+      "required": false
+    },
+    "REFRESH_MINUTES": {
+      "description": "How often the server refreshes Weather Union and TN-SMART data, in minutes.",
+      "value": "120",
+      "required": false
+    },
+    "VAPID_PUBLIC_KEY": {
+      "description": "Rain alerts (web push): public key from `node scripts/vapid.mjs`. Optional; without it alerts are off.",
+      "required": false
+    },
+    "VAPID_PRIVATE_KEY": {
+      "description": "Rain alerts (web push): private key from `node scripts/vapid.mjs`. Keep it secret.",
+      "required": false
+    },
+    "VAPID_SUBJECT": {
+      "description": "Rain alerts: contact for push services, like mailto:you@example.com. Optional.",
+      "required": false
+    },
     "WAQI_TOKEN": {
       "description": "WAQI token for api.waqi.info, kept on the server. Optional.",
       "required": false

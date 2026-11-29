@@ -41,8 +41,8 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   const url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== location.origin || req.headers.has("range")) return;
-  if (url.pathname.startsWith("/p/")) return e.respondWith(data(e, req));
-  if (url.pathname.startsWith("/frame") || url.pathname === "/healthz") return;
+  if (url.pathname.startsWith("/p/") || url.pathname.startsWith("/data/")) return e.respondWith(data(e, req));
+  if (url.pathname.startsWith("/frame") || url.pathname.startsWith("/push/") || url.pathname === "/healthz") return;
   e.respondWith(shell(req));
 });
 
@@ -105,3 +105,32 @@ async function save(cache, key, res) {
 async function tell(at) {
   for (const c of await self.clients.matchAll()) c.postMessage({ type: "stale", at });
 }
+
+// Rain alerts (server push, see push.js). iOS needs a notification shown for
+// every push, so one is always shown, even if the message is odd.
+self.addEventListener("push", (e) => {
+  let m = {};
+  try {
+    m = e.data ? e.data.json() : {};
+  } catch {}
+  e.waitUntil(
+    self.registration.showNotification(m.title || "MyWeather", {
+      body: m.body || "Rain is forecast at one of your places.",
+      tag: m.tag || "rain",
+      icon: "icons/icon-192.png",
+      data: { url: m.url || "/" },
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || "/", self.location.origin).href;
+  e.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      const open = list.find((c) => "focus" in c);
+      if (open) return open.navigate(url).then((c) => (c || open).focus()).catch(() => open.focus());
+      return self.clients.openWindow(url);
+    })
+  );
+});
