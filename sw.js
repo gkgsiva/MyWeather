@@ -41,7 +41,7 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   const url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== location.origin || req.headers.has("range")) return;
-  if (url.pathname.startsWith("/p/")) return e.respondWith(data(e, req));
+  if (url.pathname.startsWith("/p/") || url.pathname.startsWith("/data/")) return e.respondWith(data(e, req));
   if (url.pathname.startsWith("/frame") || url.pathname.startsWith("/push/") || url.pathname === "/healthz") return;
   e.respondWith(shell(req));
 });

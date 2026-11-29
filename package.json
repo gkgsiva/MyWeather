@@ -1,6 +1,6 @@
 {
   "name": "myweather-web",
-  "version": "1.23.0",
+  "version": "1.29.0",
   "private": true,
   "description": "Web version of MyWeather: a small server that hosts the app (for Heroku) and proxies the few data sources that need a secret key or send no CORS header.",
   "license": "UNLICENSED",

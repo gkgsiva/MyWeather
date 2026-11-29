@@ -10,6 +10,9 @@
 //  - /push/...         Rain alerts (push.js): subscribe a phone, and every few
 //    minutes notify it when rain is on or coming at a place saved in My places.
 //
+//  - /data/...         Weather Union readings and TN-SMART rain gauge files the
+//    server refreshes itself every REFRESH_MINUTES (feeds.js).
+//
 // This does what the Android app's FrameProxy does. Settings are environment
 // variables (Heroku config vars): see the README.
 "use strict";
@@ -19,6 +22,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const zlib = require("node:zlib");
 const crypto = require("node:crypto");
+const feeds = require("./feeds");
 const rainAlerts = require("./push.js").create();
 
 const ROOT = __dirname;
@@ -300,6 +304,7 @@ const server = http.createServer((req, res) => {
     return void rainAlerts.handle(req, res, pathname);
   }
   if (pathname.startsWith("/p/")) return void handleProxy(req, res, u.pathname, u.search);
+  if (pathname.startsWith("/data/")) return void feeds.handleData(req, res, pathname, serveFile);
   if (pathname === "/frame") return void handleFrame(req, res, u.search, origin);
   // Heroku's router sends http and https; ask phones to use https for the home-screen app.
   if (proto === "http" && !/^(localhost|127\.|\[::1\])/.test(req.headers.host || "")) {
@@ -311,5 +316,6 @@ const server = http.createServer((req, res) => {
 
 server.listen(PORT, () => {
   console.log(`MyWeather web on :${PORT} (build ${BUILD})`);
+  feeds.start();
   rainAlerts.start();
 });
