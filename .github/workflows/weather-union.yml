@@ -43,6 +43,16 @@ jobs:
           fi
           mkdir -p data/weatherunion
 
+      - name: Probe raw answers
+        if: github.event_name == 'pull_request'
+        env:
+          WEATHER_UNION_KEY: ${{ secrets.WEATHER_UNION_KEY }}
+        run: |
+          for id in ZWL006520 ZWL006156 ZWL001210 ZWL008876; do
+            echo "== $id"
+            curl -s -w "\nHTTP %{http_code}\n" -H "X-Zomato-API-Key: $WEATHER_UNION_KEY" "https://www.weatherunion.com/gw/weather/external/v0/get_locality_weather_data?locality_id=$id"
+          done
+
       - name: Read Weather Union
         id: read
         env:
