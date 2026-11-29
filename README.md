@@ -301,6 +301,11 @@ The same list is on the app's **Info** screen (`js/info.js`); keep the two in st
 - **Temperature cards** (`#tempcards`, `js/tempcards.js`): hottest and coolest places, a panel for each district you pick, and a month-so-far card (against last month), as pictures to share.
 - Data: TN-SMART publishes no temperature, so the values are Open-Meteo model readings (marked as modelled), kept hourly on the `data` branch (`temperature/` via `scripts/tn_temperature.py` and the "TN temperature" workflow; the first run fills 31 days), with Weather Union's real stations mixed in (purple). If the stored file is old the phone asks Open-Meteo itself. Shared code is in `js/tempdata.js`.
 
+### v1.27 (29 Nov 2026)
+- **Web version as a proper home-screen app** (`js/webapp.js`, `sw.js`, `server.js`): install hint (Android Chrome's `beforeinstallprompt` Install button; on iPhone a Share → Add to Home Screen note; both put off for 30 days with "Not now", hidden once installed; Info has an **Add to home screen** button), manifest `id`, maskable icons and shortcuts, and `apple-mobile-web-app-status-bar-style`.
+- **Offline**: the service worker now precaches every file of the app (the server fills `__FILES__` in `sw.js`), cache-first, one cache per deploy. Data requests (`/p/...`) are network first; the last good answer (≤120 kept, ≤4 MB each, cache `myweather-data`) is used when offline, on a 5xx, or after 6 s, and the page shows an "offline / data saved at …" strip.
+- **Update notice**: the new worker waits (no `skipWaiting`); a strip offers **Reload**, which switches and reloads. The worker is re-checked when the app returns to the foreground and hourly.
+
 ### v1.26 (29 Nov 2026)
 - **Clearer Weather Union list** (`js/wulist.js`): "Rain gauge" / "Not reporting" instead of a blank temperature, each row's age ("3 h ago"), and a note when the file is over 3 hours old (GitHub runs the scheduled workflow late). `scripts/weather_union.py` now stores `at` on every reading, kept for the carried-over Tamil Nadu ones.
 
@@ -327,6 +332,8 @@ The same list is on the app's **Info** screen (`js/info.js`); keep the two in st
   which writes `weatherunion/latest.json` and `history.json` (48 readings per locality, plus daily rain for 62 days) to the `data` branch.
   The **Station map** (`js/stationmap.js`) draws the areas as purple-edged square pins, and Home has a purple strip (`js/wustrip.js`).
   **Compare stations** (`js/compare.js`) can add one Weather Union area (`#compare?...&wu=Adyar`) as a purple dashed line and a table row.
+  The locality list (ids, names, positions) is read from weatherunion.com's page each run and kept in `localities.json`; API: `/gw/weather/external/v0/get_locality_weather_data`, header `X-Zomato-API-Key`; Chennai hourly, other TN cities every third hour (about 880 of the 1000 daily calls).
+  Wunderground → Manage stations can **find stations near a place** (`js/pwsfind.js`: `js/places.js` geocoding, then api.weather.com `v3/location/near?product=pws`) and **rename** saved stations. `js/scope.js` holds the Chennai / Whole Tamil Nadu choice used by the Station map, Neighbourhood weather and Compare (Chennai = within ~65 km of the city).
 
 ### v1.19 (23 Nov 2026)
 - **Heat trend** (Heat & humidity → Last 30 days): hottest feels-like and air temperature and average humidity of
@@ -346,10 +353,6 @@ The same list is on the app's **Info** screen (`js/info.js`); keep the two in st
 - **Compare two rain gauges.** TN rain gauges has a **Compare** tab: pick two gauges (typing a name, or "Use gauge from
   map") and chart their daily rain for 7 or 30 rain days together, with totals, rainy days and wettest day side by
   side (`js/gaugecompare.js`, days from `js/gaugedays.js`). Shareable.
-- **Neighbourhood weather** (`#weatherunion`, `js/weatherunion.js`): reads `weatherunion/latest.json` and `history.json`
-  from the data branch (written by `weather-union.yml` with the secret `WEATHER_UNION_KEY`; the app never calls Weather
-  Union or holds the key). Areas and points are listed in `scripts/weather_union.py`. Chennai's localities hourly, other TN cities every third hour (about 880 of Weather Union's 1000 daily calls); the locality list (ids, names, positions) is read from weatherunion.com's page each run and kept in `localities.json`; API: `/gw/weather/external/v0/get_locality_weather_data`, header `X-Zomato-API-Key`. Wunderground → Manage stations can **find stations near a place** (`js/pwsfind.js`: `js/places.js` geocoding, then api.weather.com `v3/location/near?product=pws`) and **rename** saved stations. `js/scope.js` holds the Chennai / Whole Tamil Nadu choice used by the Station
-  map, Neighbourhood weather and Compare (Chennai = within ~65 km of the city).
 - **Month card** (`#monthcard`, Rain menu, `js/monthcard.js`): this month's rain vs normal. IMD's monthly rainfall
   figures (`figuresFor("M")` in `js/monsoon.js`: Chennai, KTCC districts, Tamil Nadu, the TN–Puducherry subdivision)
   and TN-SMART's Chennai district mean from the 1st (running total, wettest days; shares Rain records' saved days)
@@ -511,7 +514,7 @@ The same app can run in a phone's browser, mainly for iPhone (Safari → Share �
 | `/p/<host>/<path>` | Same-origin copy of IMD (`mausam.imd.gov.in`, `reactjs.imd.gov.in`), Chennai Metro Water, `api.weather.com` and `api.waqi.info`, which send no CORS header or need a secret. Only these hosts (and, for IMD and Wunderground, only the paths the app uses) are allowed. |
 | `/frame?url=` | Wunderground, the Kea blog, Chennai Metro Water and CPCB pages for the app's frames, without the headers that forbid framing, ads hidden, run in a sandbox so they can't read the app's own data. Best effort: a big site may still not work, so the "Open on…" links stay. |
 | `/js/config.js` | Generated: tells the page the proxy exists, and that a Wunderground key is built in when `WEATHER_API_KEY` is set. |
-| `/sw.js`, `/manifest.webmanifest` | Offline shell and home-screen app. |
+| `/sw.js`, `/manifest.webmanifest` | Offline shell (every app file kept on the phone), last-answer cache for `/p/` data, home-screen app. `sw.js` gets `__BUILD__` and `__FILES__` filled in. |
 
 `js/webproxy.js` (loaded first by `js/app.js`) sends the app's requests to those paths; it does nothing in the Android app or when `config.js` has no `WEB_PROXY`. Android-only parts are left out on the web (home-screen widgets, the APK update check); sharing uses the phone's share sheet (`navigator.share`) or a download.
 

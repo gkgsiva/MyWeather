@@ -80,6 +80,21 @@ function buildId() {
 }
 const BUILD = process.env.SOURCE_VERSION || buildId();
 
+// Every file of the app, for the service worker to keep (paths relative to the page).
+function appFiles() {
+  const out = ["./", ...STATIC_FILES];
+  const walk = (dir, rel) => {
+    for (const name of fs.readdirSync(dir).sort()) {
+      const p = path.join(dir, name);
+      if (fs.statSync(p).isDirectory()) walk(p, rel + name + "/");
+      else out.push(rel + name);
+    }
+  };
+  for (const d of STATIC_DIRS) walk(path.join(ROOT, d), d + "/");
+  return out;
+}
+const FILES_JSON = JSON.stringify(appFiles());
+
 // js/config.js: the repository's copy has no key. Here it also tells the page
 // the proxy exists and, when the server holds the Wunderground key, that one is
 // built in (a placeholder: the real key is added by /p/ and never sent out).
@@ -109,7 +124,7 @@ function serveStatic(req, res, pathname) {
   if (pathname === "/") pathname = "/index.html";
   if (pathname === "/js/config.js") return serveFile(req, res, Buffer.from(configJs()), TYPES[".js"]);
   if (pathname === "/sw.js") {
-    const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8").replace("__BUILD__", BUILD);
+    const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8").replace("__BUILD__", BUILD).replace("__FILES__", () => FILES_JSON);
     return serveFile(req, res, Buffer.from(sw), TYPES[".js"], { "Service-Worker-Allowed": "/" });
   }
   const first = pathname.split("/")[1];

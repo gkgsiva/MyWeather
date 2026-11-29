@@ -346,6 +346,12 @@ def main():
 
     latest_path = os.path.join(out, "latest.json")
     latest = read_json(latest_path, {})
+    # Between systems IMD points the link at a "No_Cyclone<n>.pdf" placeholder
+    # (an image-only page, no text). That is not a failure: there is simply no
+    # bulletin to read, and the app shows "No active cyclone".
+    if pdf and re.search(r"/No_Cyclone\d*\.pdf$", pdf, re.I):
+        print("IMD has no cyclone bulletin right now (placeholder PDF)", file=sys.stderr)
+        pdf = None
     if pdf and (force or latest.get("pdf") != pdf):
         with tempfile.TemporaryDirectory() as tmp:
             p = os.path.join(tmp, "b.pdf")
@@ -354,8 +360,16 @@ def main():
             text = pdf_text(p)
         b = parse_bulletin(text)
         if not b.get("no") and not b.get("forecast"):
-            print("The National Bulletin couldn't be read (layout changed?)", file=sys.stderr)
-            sys.exit(2)
+            if not text.strip():
+                # A PDF with no text at all is a placeholder, not a layout change.
+                print("IMD's bulletin has no text (placeholder?); skipping it", file=sys.stderr)
+                b = None
+            else:
+                print("The National Bulletin couldn't be read (layout changed?)", file=sys.stderr)
+                sys.exit(2)
+    else:
+        b = None
+    if b:
         b["pdf"] = pdf
         b["readAt"] = now_z()
         latest = b
