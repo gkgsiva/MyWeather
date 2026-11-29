@@ -6,6 +6,19 @@ import { WEB_PROXY } from "./route.js";
 
 export const HISTORY = [
   {
+    version: "1.31",
+    date: "29 Nov 2026",
+    groups: [
+      [
+        "Temperature",
+        [
+          "**TN temperature.** Hourly temperature at 54 places across Tamil Nadu (every district headquarters plus hill stations and towns): a map, a table you can filter and sort, charts, a two-place comparison and past days. These are Open-Meteo model values, kept every hour, with Weather Union's real stations in purple where they exist. Share works on every map, table and chart.",
+          "**Temperature cards.** The hottest and coolest places, a panel for each district you pick, and a month-so-far card, as pictures to share.",
+        ],
+      ],
+    ],
+  },
+  {
     version: "1.30",
     date: "29 Nov 2026",
     groups: [

@@ -296,6 +296,11 @@ secret and is skipped without it.
 
 The same list is on the app's **Info** screen (`js/info.js`); keep the two in step.
 
+### v1.31 (29 Nov 2026)
+- **TN temperature** (`#tntemp`, `js/tntemp.js`): hourly temperature at 54 places across Tamil Nadu (every district headquarters plus hill stations and towns, `js/tnplaces.json`) with a map on OpenStreetMap, a sortable table, charts (highest/average/lowest each hour, today against yesterday, places by temperature, hottest, coolest, districts), a Compare tab and past days per place. Filters: district, source (stations, model, headquarters), what to show (now, high, low, average, feels like), day and search. Share on every map, table and chart.
+- **Temperature cards** (`#tempcards`, `js/tempcards.js`): hottest and coolest places, a panel for each district you pick, and a month-so-far card (against last month), as pictures to share.
+- Data: TN-SMART publishes no temperature, so the values are Open-Meteo model readings (marked as modelled), kept hourly on the `data` branch (`temperature/` via `scripts/tn_temperature.py` and the "TN temperature" workflow; the first run fills 31 days), with Weather Union's real stations mixed in (purple). If the stored file is old the phone asks Open-Meteo itself. Shared code is in `js/tempdata.js`.
+
 ### v1.30 (29 Nov 2026)
 - **Model rain scores** (`#modelscore`, Now menu, `js/modelscore.js`, `js/scorecalc.js`): scores the six Model charts models against the TN-SMART gauges. `scripts/model_score.py` (workflow `model-score.yml`, daily 09:05 IST) saves each day's forecast of the next three rain days at Chennai and 26 spots across Tamil Nadu (`modelscore/snap/` on the `data` branch), and once a rain day has ended writes the gauge means (within 15 km of Chennai, 25 km elsewhere) beside the forecasts in `modelscore/scores.json` (75 days kept). The app scores it: per point and day 100% less |forecast − rain| against max(forecast, rain) + 2.5 mm, plus mean miss in mm and "rain (≥ 2.5 mm) or dry" hit rate; Chennai or Tamil Nadu, forecast 1/2/3 days ahead or all, all days or only days it rained. "Collecting data" until 3 rain days are scored (early look), a full ranking at 7. The other data workflows now keep every folder of the `data` branch, not a fixed list.
 
