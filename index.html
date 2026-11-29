@@ -43,6 +43,7 @@
           <a href="#digest" data-view="digest">Daily summary</a>
           <a href="#forecast" data-view="forecast">Forecast</a>
           <a href="#models" data-view="models">Model charts</a>
+          <a href="#modelscore" data-view="modelscore">Model rain scores</a>
           <a href="#myplaces" data-view="myplaces">My places</a>
           <a href="#heat" data-view="heat">Heat &amp; humidity</a>
           <a href="#warnings" data-view="warnings">Warnings</a>
@@ -2521,6 +2522,59 @@
         <p class="note">
           Every Weather Union station and rain gauge the app reads, with its last reading. For the hottest, coolest
           and wettest areas and a 24-hour chart, open <a href="#weatherunion">Neighbourhood weather</a>.
+        </p>
+      </section>
+
+      <section id="view-modelscore" class="view" hidden>
+        <h2>Model rain scores</h2>
+        <p class="note nw-intro">
+          Which of the six <a href="#models">Model charts</a> models has forecast the rain best? Each morning the app saves what
+          every model expects for the next three rain days and, when a rain day has ended, checks it against what the
+          TN-SMART rain gauges recorded.
+        </p>
+        <form class="controls" onsubmit="return false">
+          <label>Area
+            <select id="ms-area">
+              <option value="chennai">Chennai</option>
+              <option value="tn">Tamil Nadu</option>
+            </select>
+          </label>
+          <label>Forecast made
+            <select id="ms-lead">
+              <option value="1">For the next rain day</option>
+              <option value="2">2 days ahead</option>
+              <option value="3">3 days ahead</option>
+              <option value="all">All three</option>
+            </select>
+          </label>
+          <label>Days
+            <select id="ms-days">
+              <option value="all">All days</option>
+              <option value="rainy">Only days it rained</option>
+            </select>
+          </label>
+        </form>
+        <p id="ms-status" class="status" aria-live="polite"></p>
+        <div id="ms-wait" class="ms-wait" hidden>
+          <p id="ms-wait-text"></p>
+          <div class="ms-progress"><i id="ms-wait-bar"></i></div>
+        </div>
+        <div id="ms-card-wrap" data-share="Model rain scores" data-share-from="ms-sub">
+          <div id="ms-card" class="sc-card" hidden>
+            <header class="sc-banner">
+              <p class="sc-title">Which model forecasts rain best?</p>
+              <p id="ms-sub" class="sc-sub"></p>
+            </header>
+            <p id="ms-best" class="ms-best"></p>
+            <ol id="ms-rows" class="ms-rows"></ol>
+            <p class="sc-source">Forecasts: Open-Meteo model runs · Rain: TN-SMART gauges (rain days 8:30 am to 8:30 am)</p>
+          </div>
+        </div>
+        <p class="note">
+          Score: 100% means the forecast matched the gauges; the more it is off, the lower, measured against how much rain fell, so a
+          5 mm miss on a dry day costs more than a 5 mm miss on a 50 mm day. Chennai is the mean of the gauges within 15 km of the
+          city; Tamil Nadu is 26 spots spread across the state, each the mean of the gauges within 25 km. These are the raw models,
+          not IMD's forecast, and a few weeks of rain is a small sample.
         </p>
       </section>
 

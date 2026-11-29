@@ -6,6 +6,18 @@ import { WEB_PROXY } from "./route.js";
 
 export const HISTORY = [
   {
+    version: "1.30",
+    date: "29 Nov 2026",
+    groups: [
+      [
+        "Model charts",
+        [
+          "**Model rain scores** (Now menu). Which of the six models has forecast the rain best? Every morning the app saves each model's forecast for the next three rain days, and when a rain day ends it checks them against what the TN-SMART rain gauges recorded, for Chennai or all Tamil Nadu. It ranks the models by a simple score (100% = matched the gauges), shows how far off each was in mm and how often it got \"rain or dry\" right, and can be shared as a picture. Until a week of rain days has been scored the screen says it is still collecting data.",
+        ],
+      ],
+    ],
+  },
+  {
     version: "1.29",
     date: "29 Nov 2026",
     groups: [

@@ -296,6 +296,9 @@ secret and is skipped without it.
 
 The same list is on the app's **Info** screen (`js/info.js`); keep the two in step.
 
+### v1.30 (29 Nov 2026)
+- **Model rain scores** (`#modelscore`, Now menu, `js/modelscore.js`, `js/scorecalc.js`): scores the six Model charts models against the TN-SMART gauges. `scripts/model_score.py` (workflow `model-score.yml`, daily 09:05 IST) saves each day's forecast of the next three rain days at Chennai and 26 spots across Tamil Nadu (`modelscore/snap/` on the `data` branch), and once a rain day has ended writes the gauge means (within 15 km of Chennai, 25 km elsewhere) beside the forecasts in `modelscore/scores.json` (75 days kept). The app scores it: per point and day 100% less |forecast − rain| against max(forecast, rain) + 2.5 mm, plus mean miss in mm and "rain (≥ 2.5 mm) or dry" hit rate; Chennai or Tamil Nadu, forecast 1/2/3 days ahead or all, all days or only days it rained. "Collecting data" until 3 rain days are scored (early look), a full ranking at 7. The other data workflows now keep every folder of the `data` branch, not a fixed list.
+
 ### v1.29 (29 Nov 2026)
 - **Web version refreshes its own data** (`feeds.js`, `server.js`, `js/webproxy.js`): GitHub runs the scheduled data workflows only every 6-8 hours, so on the Heroku site Weather Union and the TN-SMART rain gauges went stale. The server now reads both itself every `REFRESH_MINUTES` (default 120 = 2 hours) and serves them at `/data/weatherunion/` and `/data/tnsmart/`. If the server has no `WEATHER_UNION_KEY`, hasn't read yet or its reading is over 3 hours old, the data branch's copy is served; if the server has no TN-SMART file the page asks TN-SMART itself. The Android app is unchanged.
 
