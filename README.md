@@ -296,7 +296,7 @@ secret and is skipped without it.
 
 The same list is on the app's **Info** screen (`js/info.js`); keep the two in step.
 
-### v1.28 (29 Nov 2026)
+### v1.29 (29 Nov 2026)
 - **Web version refreshes its own data** (`feeds.js`, `server.js`, `js/webproxy.js`): GitHub runs the scheduled data workflows only every 6-8 hours, so on the Heroku site Weather Union and the TN-SMART rain gauges went stale. The server now reads both itself every `REFRESH_MINUTES` (default 120 = 2 hours) and serves them at `/data/weatherunion/` and `/data/tnsmart/`. If the server has no `WEATHER_UNION_KEY`, hasn't read yet or its reading is over 3 hours old, the data branch's copy is served; if the server has no TN-SMART file the page asks TN-SMART itself. The Android app is unchanged.
 
 ### v1.26 (29 Nov 2026)
