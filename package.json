@@ -6,7 +6,8 @@
   "license": "UNLICENSED",
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js"
+    "check": "node --check server.js && node --check push.js",
+    "test": "node scripts/test-push.mjs"
   },
   "engines": {
     "node": ">=20"

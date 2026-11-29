@@ -2,8 +2,8 @@
 // app). The Android app reads IMD and the lake page directly because it adds
 // the CORS header itself and shows Wunderground in frames (FrameProxy.java).
 // A browser can't, so server.js does the same: this file sends those requests
-// to the server's /p/<host>/ copy, and frames to /frame, and registers the
-// service worker. Nothing happens in the Android app.
+// to the server's /p/<host>/ copy, and frames to /frame, and starts the
+// home-screen app parts (js/webapp.js). Nothing happens in the Android app.
 import { WEB_PROXY } from "./route.js";
 
 if (WEB_PROXY) {
@@ -67,7 +67,6 @@ if (WEB_PROXY) {
     },
   });
 
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
-  }
+  // Home-screen app: service worker, install hint, update notice (js/webapp.js).
+  import("./webapp.js").then((m) => m.initWebApp()).catch(() => {});
 }

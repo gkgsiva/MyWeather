@@ -18,6 +18,32 @@ export const HISTORY = [
     ],
   },
   {
+    version: "1.28",
+    date: "29 Nov 2026",
+    groups: [
+      [
+        "Web version",
+        [
+          "**Rain alerts.** Settings → Rain alerts sends a notification to your phone when rain is on, or coming within about 90 minutes, at a place saved in My places. The server checks the forecast every 10 minutes (Open-Meteo's model, not the radar), tells you once per spell of rain per place, and stays quiet from 10 pm to 6 am unless you turn that off. On an iPhone, add MyWeather to the Home Screen first. The in-app rain notice on Home stays as it was.",
+        ],
+      ],
+    ],
+  },
+  {
+    version: "1.27",
+    date: "29 Nov 2026",
+    groups: [
+      [
+        "Web version",
+        [
+          "**Easier to install.** On an iPhone the web version now shows a note on how to add it to the home screen (Share → Add to Home Screen); on Android Chrome it shows an Install button. Info has an **Add to home screen** button too. Nothing shows once it is installed.",
+          "**Works offline.** Every file of the app is now kept on the phone, so it opens with no connection from the first visit. Screens that read IMD, lake, air and forecast data keep the last answer and show it when the phone is offline or the source is down, with a strip saying when it was saved.",
+          "**New version notice.** When a new version is deployed, a strip says so; tap **Reload** to switch. Until then the app keeps working as it is. The home-screen app also checks when you come back to it.",
+        ],
+      ],
+    ],
+  },
+  {
     version: "1.26",
     date: "29 Nov 2026",
     groups: [
@@ -518,6 +544,18 @@ export function initInfo() {
   // The web version is updated by the server; the APK check doesn't apply.
   if (WEB_PROXY) upd.hidden = true;
   const updSay = document.getElementById("info-update-status");
+  // The web version in a browser: how to put it on the home screen (js/webapp.js).
+  const inst = document.getElementById("info-install");
+  if (WEB_PROXY) {
+    import("./webapp.js").then((m) => {
+      if (m.standalone()) return;
+      inst.hidden = false;
+      inst.addEventListener("click", async () => {
+        updSay.className = "status";
+        updSay.textContent = await m.installNow();
+      });
+    }).catch(() => {});
+  }
   upd.addEventListener("click", async () => {
     upd.disabled = true;
     updSay.className = "status";
