@@ -1,0 +1,71 @@
+name: TN temperature
+
+# Every hour, scripts/tn_temperature.py reads Open-Meteo's hourly model
+# temperature and humidity at 54 places across Tamil Nadu (every district
+# headquarters plus hill stations and other towns; js/tnplaces.json) and keeps
+# one file per day under temperature/ on the `data` branch, for the app's
+# "TN temperature" and "Temperature cards" screens. The first run fills in the
+# last 31 days. No key is needed. These are model values, not station readings.
+# Shares the `data` branch with the other data workflows.
+
+on:
+  schedule:
+    - cron: "20 * * * *"
+  workflow_dispatch:
+  pull_request:
+    paths: ["scripts/tn_temperature.py", "js/tnplaces.json", ".github/workflows/tn-temperature.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-branch
+  cancel-in-progress: false
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the data branch
+        run: |
+          if git ls-remote --exit-code --heads origin data >/dev/null; then
+            git fetch --depth 1 origin data
+            git worktree add data FETCH_HEAD
+          else
+            mkdir -p data
+          fi
+          mkdir -p data/temperature
+
+      - name: Read Open-Meteo
+        id: read
+        run: |
+          changed=$(python3 scripts/tn_temperature.py data/temperature)
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            echo "----- latest.json -----"; head -c 1500 data/temperature/latest.json; echo
+            ls data/temperature/days | wc -l
+          fi
+
+      # On a pull request the reader is only tried, never published.
+      - name: Publish to the data branch
+        if: steps.read.outputs.changed != '' && github.event_name != 'pull_request'
+        working-directory: data
+        run: |
+          rm -rf .git-new && mkdir .git-new
+          for d in daily-report cyclone weatherunion temperature; do
+            if [ -d "$d" ]; then cp -r "$d" .git-new/; fi
+          done
+          cat > .git-new/README.md <<'MD'
+          Data for the MyWeather app, written by the "IMD daily report", "IMD cyclone bulletin", "Weather Union readings" and "TN temperature" workflows on main.
+          This branch is rewritten on every run; don't commit to it by hand.
+          MD
+          cd .git-new
+          git init -q -b data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "TN temperature"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data

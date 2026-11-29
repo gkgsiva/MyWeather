@@ -1895,3 +1895,17 @@ table.cw-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; fon
 .pws-find-list { list-style: none; margin: 0 0 8px; padding: 0; }
 .pws-find-row { display: grid; grid-template-columns: 1fr minmax(0, 9rem) auto; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid var(--border); }
 .pws-find-row small { display: block; color: var(--muted); font-size: 0.75rem; }
+
+/* TN temperature (#tntemp) and Temperature cards (#tempcards) */
+.tt-tab[hidden] { display: none; }
+.tt-station { color: var(--wu); font-size: 0.7rem; }
+.tc-banner { background: #7a2b14; }
+.tc-st { display: inline; color: #6a58a6; font-weight: 700; font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.dr-list .dr-mm small { font-weight: 400; color: #6b7785; margin-left: 3px; }
+.tc-boxes { grid-template-columns: 1fr 1fr; margin: 10px 0; }
+.tc-boxes .tc-wide { grid-column: 1 / -1; }
+.tc-days li { grid-template-columns: 26px 36px minmax(0, 1fr) 84px; }
+.tc-days .dr-name { font-size: 0.75rem; color: #4d5967; }
+.dr-list .dr-name small { display: block; font-size: 0.68rem; color: #6b7785; font-weight: 400; }
+.tc-boxes .dr-box strong { display: block; font-size: 1.5rem; color: #f9d71c; line-height: 1.2; }
+.tc-boxes .dr-box p { margin: 2px 0 0; font-size: 0.8rem; }

@@ -44,6 +44,8 @@
           <a href="#models" data-view="models">Model charts</a>
           <a href="#myplaces" data-view="myplaces">My places</a>
           <a href="#heat" data-view="heat">Heat &amp; humidity</a>
+          <a href="#tntemp" data-view="tntemp">TN temperature</a>
+          <a href="#tempcards" data-view="tempcards">Temperature cards</a>
           <a href="#warnings" data-view="warnings">Warnings</a>
           <a href="#imdreport" data-view="imdreport">IMD daily report</a>
           <a href="#air" data-view="air">Air quality</a>
@@ -361,6 +363,18 @@
             <a class="card" href="#distrank">
               <strong>Rainfall cards</strong>
               <span>The day's wettest gauges as a picture to share: Tamil Nadu or KTCC top 50, or a panel for each district you pick</span>
+            </a>
+          </li>
+          <li>
+            <a class="card" href="#tntemp">
+              <strong>TN temperature</strong>
+              <span>Hourly temperature at 54 places across Tamil Nadu: map, table and charts</span>
+            </a>
+          </li>
+          <li>
+            <a class="card" href="#tempcards">
+              <strong>Temperature cards</strong>
+              <span>The hottest and coolest places, district panels and the month so far, as pictures to share</span>
             </a>
           </li>
           <li>
@@ -1637,6 +1651,234 @@
           Automatic rain gauges of the Tamil Nadu government (TN-SMART), reported hourly. A rain day runs 8:30 AM to
           8:30 AM IST, and each hour is the hour ending at that time. Filters apply to the map, table and charts.
           <a id="tg-source" target="_blank" rel="noopener noreferrer">TN-SMART hourly page</a>
+        </p>
+      </section>
+
+      <!-- TN temperature -->
+      <section id="view-tntemp" class="view" hidden>
+        <form class="controls sticky-controls tg-filters" onsubmit="return false">
+          <label>
+            District
+            <select id="tt-area"></select>
+          </label>
+          <label>
+            Source
+            <select id="tt-src">
+              <option value="all">Stations and model</option>
+              <option value="station">Stations only (real readings)</option>
+              <option value="model">Model only</option>
+              <option value="hq">District headquarters only</option>
+            </select>
+          </label>
+          <label>
+            Show
+            <select id="tt-show">
+              <option value="now">Now</option>
+              <option value="max">Day's highest</option>
+              <option value="min">Day's lowest</option>
+              <option value="avg">Day's average</option>
+              <option value="feels">Feels like (now)</option>
+            </select>
+          </label>
+          <label class="tg-search">
+            Search
+            <input id="tt-search" type="search" placeholder="Place name" autocomplete="off" />
+          </label>
+        </form>
+        <form class="controls tg-day" onsubmit="return false">
+          <label>
+            Day
+            <input id="tt-date" type="date" />
+          </label>
+          <button id="tt-today" type="button" class="secondary">Today</button>
+          <button id="tt-refresh" type="button" aria-label="Refresh">↻</button>
+        </form>
+        <p id="tt-status" class="status" aria-live="polite"></p>
+        <div data-share="TN temperature" data-share-from="tt-area tt-date">
+          <div id="tt-tiles" class="sc-tiles"></div>
+        </div>
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" data-tab="map" aria-selected="true">Map</button>
+          <button type="button" role="tab" data-tab="table" aria-selected="false">Table</button>
+          <button type="button" role="tab" data-tab="charts" aria-selected="false">Charts</button>
+          <button type="button" role="tab" data-tab="compare" aria-selected="false">Compare</button>
+        </div>
+
+        <div id="tt-tab-map" class="tt-tab">
+          <div class="share-map" data-share="TN temperature" data-share-from="tt-area tt-show tt-date">
+            <div id="tt-map" class="station-map gauge-map"></div>
+            <p id="tt-legend" class="legend map-legend"></p>
+          </div>
+          <div data-share="TN temperature · place" data-share-from="tt-place-name tt-date">
+            <div class="chart-head"><strong id="tt-place-name"></strong></div>
+            <svg id="tt-place-chart" class="chart" role="group" aria-label="Temperature each hour at the place"></svg>
+            <p id="tt-place-readout" class="readout" aria-live="polite"></p>
+          </div>
+          <div data-share="TN temperature · past days" data-share-from="tt-place-name">
+            <div class="chart-head">
+              <strong id="tt-hist-head">Past days</strong>
+              <span id="tt-hist-pick" class="seg snap-skip">
+                <button type="button" class="secondary small" data-days="7" aria-pressed="false">7 days</button>
+                <button type="button" class="secondary small" data-days="30" aria-pressed="true">30 days</button>
+              </span>
+            </div>
+            <svg id="tt-hist-chart" class="chart" role="group" aria-label="Highest and lowest temperature each day at the place"></svg>
+            <p id="tt-hist-readout" class="readout" aria-live="polite"></p>
+            <p id="tt-hist-note" class="note" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div id="tt-tab-table" class="tt-tab" hidden>
+          <div data-share="TN temperature" data-share-from="tt-area tt-src tt-date">
+            <p id="tt-count" class="note"></p>
+            <div class="table-wrap">
+              <table id="tt-table" class="readings gauge-table">
+                <thead>
+                  <tr>
+                    <th data-sort="name" scope="col">Place</th>
+                    <th data-sort="district" scope="col">District</th>
+                    <th data-sort="now" scope="col">Now</th>
+                    <th data-sort="max" scope="col">High</th>
+                    <th data-sort="min" scope="col">Low</th>
+                    <th data-sort="feels" scope="col">Feels</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <p><button id="tt-more" type="button" class="secondary" hidden>Show more</button></p>
+          <p class="note">Tap a column to sort. Tap a place to see it on the map with its hourly chart. A purple mark means a real station reading; the rest are model values.</p>
+        </div>
+
+        <div id="tt-tab-charts" class="tt-tab" hidden>
+          <div data-share="TN temperature" data-share-from="tt-area-head tt-date">
+            <div class="chart-head"><strong id="tt-area-head"></strong></div>
+            <p class="legend" id="tt-area-legend"></p>
+            <svg id="tt-area-chart" class="chart" role="group" aria-label="Highest, average and lowest temperature each hour"></svg>
+            <p id="tt-area-readout" class="readout" aria-live="polite"></p>
+          </div>
+          <div data-share="TN temperature · today and yesterday" data-share-from="tt-vs-head tt-date">
+            <div class="chart-head"><strong id="tt-vs-head">Today and yesterday</strong></div>
+            <p class="legend" id="tt-vs-legend"></p>
+            <svg id="tt-vs-chart" class="chart" role="group" aria-label="Average temperature each hour, today and yesterday"></svg>
+            <p id="tt-vs-readout" class="readout" aria-live="polite"></p>
+            <p id="tt-vs-note" class="note" aria-live="polite"></p>
+          </div>
+          <div data-share="TN temperature · by temperature band" data-share-from="tt-area tt-date">
+            <div class="chart-head"><strong>Places by temperature</strong></div>
+            <svg id="tt-band-chart" class="chart" role="group" aria-label="Places in each temperature band"></svg>
+            <p id="tt-band-readout" class="readout" aria-live="polite"></p>
+          </div>
+          <div data-share="TN temperature · hottest" data-share-from="tt-hot-head tt-date">
+            <div class="chart-head"><strong id="tt-hot-head"></strong></div>
+            <ol id="tt-hot" class="rank-list"></ol>
+          </div>
+          <div data-share="TN temperature · coolest" data-share-from="tt-cool-head tt-date">
+            <div class="chart-head"><strong id="tt-cool-head"></strong></div>
+            <ol id="tt-cool" class="rank-list"></ol>
+          </div>
+          <div id="tt-districts" data-share="TN temperature · districts" data-share-from="tt-date">
+            <div class="chart-head"><strong>Districts by average temperature</strong></div>
+            <ol id="tt-district-list" class="rank-list"></ol>
+          </div>
+        </div>
+
+        <div id="tt-tab-compare" class="tt-tab" hidden>
+          <form class="controls tgc-form" onsubmit="return false">
+            <label>
+              Place A
+              <input id="tt-a" list="tt-list" type="search" placeholder="Type a place name" autocomplete="off" />
+            </label>
+            <button id="tt-use-a" type="button" class="secondary small">Use place from map</button>
+            <label>
+              Place B
+              <input id="tt-b" list="tt-list" type="search" placeholder="Type a place name" autocomplete="off" />
+            </label>
+            <button id="tt-use-b" type="button" class="secondary small">Use place from map</button>
+            <button id="tt-swap" type="button" class="secondary small">Swap A and B</button>
+            <datalist id="tt-list"></datalist>
+          </form>
+          <div data-share="TN temperature · compare" data-share-from="tt-cmp-head tt-date">
+            <div class="chart-head"><strong id="tt-cmp-head">Two places</strong></div>
+            <p id="tt-cmp-legend" class="legend" hidden></p>
+            <svg id="tt-cmp-chart" class="chart" role="group" aria-label="Temperature each hour at the two places"></svg>
+            <p id="tt-cmp-readout" class="readout" aria-live="polite"></p>
+            <div class="table-wrap"><table id="tt-cmp-stats" class="readings"></table></div>
+            <p id="tt-cmp-note" class="note" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <p class="note">
+          Temperature every hour at 54 places across Tamil Nadu: every district headquarters, hill stations and other
+          towns. These are <b>model values</b> from Open-Meteo (not thermometer readings), kept hourly by the "TN
+          temperature" workflow, so a hot tin roof or a shaded gauge won't show. Real station readings from Weather
+          Union's automatic weather stations (Chennai and a few cities, purple) are mixed in where they exist. Hours are
+          India time. Filters apply to the map, table and charts.
+        </p>
+        <p id="tt-source" class="note"></p>
+      </section>
+
+      <!-- Temperature cards -->
+      <section id="view-tempcards" class="view" hidden>
+        <h2>Temperature cards</h2>
+        <form class="controls" onsubmit="return false">
+          <label>
+            Card
+            <select id="tc-type">
+              <option value="hot">Hottest places</option>
+              <option value="cool">Coolest places</option>
+              <option value="districts">Districts you pick</option>
+              <option value="month">Month so far</option>
+            </select>
+          </label>
+          <label id="tc-when-label">
+            Show
+            <select id="tc-when">
+              <option value="now">Now</option>
+              <option value="max">Day's highest</option>
+              <option value="min">Day's lowest</option>
+            </select>
+          </label>
+          <label id="tc-n-label">
+            Places
+            <select id="tc-n">
+              <option value="10">Top 10</option>
+              <option value="15">Top 15</option>
+              <option value="20">Top 20</option>
+            </select>
+          </label>
+          <label id="tc-d-label">
+            District (month card)
+            <select id="tc-district"></select>
+          </label>
+          <button id="tc-refresh" type="button" class="secondary">Refresh</button>
+        </form>
+        <details id="tc-picker" class="dr-picker" hidden>
+          <summary>Districts: <span id="tc-pick-count"></span></summary>
+          <div class="dr-presets">
+            <button id="tc-ktcc" type="button" class="secondary small">Chennai + KTCC</button>
+            <button id="tc-home" type="button" class="secondary small">Home district</button>
+            <button id="tc-clear" type="button" class="secondary small">Clear</button>
+          </div>
+          <div id="tc-pick" class="dr-chips"></div>
+          <p class="note">Up to 8 districts; the panels follow the order you pick them in.</p>
+        </details>
+        <p id="tc-status" class="status" aria-live="polite"></p>
+        <div data-share="Temperature card" data-share-from="tc-title tc-sub">
+          <div class="chart-head snap-skip"><strong>Temperature card</strong></div>
+          <div id="tc-card" class="dr-card" hidden>
+            <header class="dr-banner tc-banner">
+              <p id="tc-title" class="dr-title"></p>
+              <p id="tc-sub" class="dr-sub"></p>
+            </header>
+            <div id="tc-panels" class="dr-panels"></div>
+            <p id="tc-source" class="dr-source"></p>
+          </div>
+        </div>
+        <p class="note">
+          Model temperatures from Open-Meteo at 54 places (every district headquarters and more), kept hourly. Real
+          Weather Union station readings are marked in purple. Use Share to send the card as a picture.
         </p>
       </section>
 
