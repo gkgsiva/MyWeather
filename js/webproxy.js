@@ -2,8 +2,8 @@
 // app). The Android app reads IMD and the lake page directly because it adds
 // the CORS header itself and shows Wunderground in frames (FrameProxy.java).
 // A browser can't, so server.js does the same: this file sends those requests
-// to the server's /p/<host>/ copy, and frames to /frame, and registers the
-// service worker. Nothing happens in the Android app.
+// to the server's /p/<host>/ copy, and frames to /frame, and starts the
+// home-screen app parts (js/webapp.js). Nothing happens in the Android app.
 import { WEB_PROXY } from "./route.js";
 
 if (WEB_PROXY) {
@@ -23,9 +23,28 @@ if (WEB_PROXY) {
     return null;
   };
 
+  // Data the server refreshes itself (server.js /data/, feeds.js): Weather Union
+  // and the TN-SMART rain gauge files. If the server has none, the page asks the
+  // original place (the data branch, TN-SMART) as the Android app does.
+  const FEEDS = [
+    ["https://raw.githubusercontent.com/gkgsiva/MyWeather/data/weatherunion/", "/data/weatherunion/"],
+    ["https://beta-tnsmart.rimes.int/Rainfall_Python_IDW/Hourly_json/", "/data/tnsmart/"],
+  ];
+  const viaFeed = (href) => {
+    for (const [from, to] of FEEDS) if (href.startsWith(from)) return to + href.slice(from.length).split("?")[0];
+    return null;
+  };
+
   const realFetch = window.fetch.bind(window);
   window.fetch = (input, init) => {
     const href = typeof input === "string" ? input : input instanceof URL ? input.href : input?.url;
+    const feed = href && viaFeed(href);
+    if (feed) {
+      return realFetch(feed, { cache: "no-store" }).then(
+        (r) => (r.ok ? r : realFetch(input, init)),
+        () => realFetch(input, init)
+      );
+    }
     const local = href && viaProxy(href);
     if (!local) return realFetch(input, init);
     return realFetch(input instanceof Request ? new Request(local, input) : local, init);
@@ -48,7 +67,6 @@ if (WEB_PROXY) {
     },
   });
 
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
-  }
+  // Home-screen app: service worker, install hint, update notice (js/webapp.js).
+  import("./webapp.js").then((m) => m.initWebApp()).catch(() => {});
 }

@@ -59,6 +59,9 @@ const VIEWS = {
 };
 const started = new Set();
 
+// Rain alerts (web version): re-send the saved places to the server on start.
+if (localStorage.getItem("myweather.pushalerts")) import("./pushalerts.js").then((m) => m.initPushAlerts(), () => {});
+
 // Hamburger menu: opens under the header bar; closes on a pick, a tap
 // outside, or Escape.
 const menuBtn = document.getElementById("menu-btn");

@@ -7,6 +7,11 @@
 //  - /frame?url=...    A page from Wunderground, the Kea blog, Chennai Metro
 //    Water or CPCB that forbids framing, shown in the app's frames. It runs
 //    in a sandbox with no access to the app's own data.
+//  - /push/...         Rain alerts (push.js): subscribe a phone, and every few
+//    minutes notify it when rain is on or coming at a place saved in My places.
+//
+//  - /data/...         Weather Union readings and TN-SMART rain gauge files the
+//    server refreshes itself every REFRESH_MINUTES (feeds.js).
 //
 // This does what the Android app's FrameProxy does. Settings are environment
 // variables (Heroku config vars): see the README.
@@ -17,6 +22,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 const zlib = require("node:zlib");
 const crypto = require("node:crypto");
+const feeds = require("./feeds");
+const rainAlerts = require("./push.js").create();
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT) || 3000;
@@ -80,6 +87,21 @@ function buildId() {
 }
 const BUILD = process.env.SOURCE_VERSION || buildId();
 
+// Every file of the app, for the service worker to keep (paths relative to the page).
+function appFiles() {
+  const out = ["./", ...STATIC_FILES];
+  const walk = (dir, rel) => {
+    for (const name of fs.readdirSync(dir).sort()) {
+      const p = path.join(dir, name);
+      if (fs.statSync(p).isDirectory()) walk(p, rel + name + "/");
+      else out.push(rel + name);
+    }
+  };
+  for (const d of STATIC_DIRS) walk(path.join(ROOT, d), d + "/");
+  return out;
+}
+const FILES_JSON = JSON.stringify(appFiles());
+
 // js/config.js: the repository's copy has no key. Here it also tells the page
 // the proxy exists and, when the server holds the Wunderground key, that one is
 // built in (a placeholder: the real key is added by /p/ and never sent out).
@@ -109,7 +131,7 @@ function serveStatic(req, res, pathname) {
   if (pathname === "/") pathname = "/index.html";
   if (pathname === "/js/config.js") return serveFile(req, res, Buffer.from(configJs()), TYPES[".js"]);
   if (pathname === "/sw.js") {
-    const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8").replace("__BUILD__", BUILD);
+    const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8").replace("__BUILD__", BUILD).replace("__FILES__", () => FILES_JSON);
     return serveFile(req, res, Buffer.from(sw), TYPES[".js"], { "Service-Worker-Allowed": "/" });
   }
   const first = pathname.split("/")[1];
@@ -256,7 +278,8 @@ async function handleFrame(req, res, search, origin) {
 const server = http.createServer((req, res) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "no-referrer");
-  if (req.method !== "GET" && req.method !== "HEAD") {
+  const isPush = (req.url || "").startsWith("/push/");
+  if (req.method !== "GET" && req.method !== "HEAD" && !(isPush && req.method === "POST")) {
     res.writeHead(405, { Allow: "GET, HEAD" });
     return res.end();
   }
@@ -273,7 +296,15 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { "Content-Type": "text/plain" });
     return res.end("ok");
   }
+  if (isPush) {
+    if (limited(req)) {
+      res.writeHead(429, { "Content-Type": "text/plain" });
+      return res.end("Too many requests");
+    }
+    return void rainAlerts.handle(req, res, pathname);
+  }
   if (pathname.startsWith("/p/")) return void handleProxy(req, res, u.pathname, u.search);
+  if (pathname.startsWith("/data/")) return void feeds.handleData(req, res, pathname, serveFile);
   if (pathname === "/frame") return void handleFrame(req, res, u.search, origin);
   // Heroku's router sends http and https; ask phones to use https for the home-screen app.
   if (proto === "http" && !/^(localhost|127\.|\[::1\])/.test(req.headers.host || "")) {
@@ -283,4 +314,8 @@ const server = http.createServer((req, res) => {
   serveStatic(req, res, pathname);
 });
 
-server.listen(PORT, () => console.log(`MyWeather web on :${PORT} (build ${BUILD})`));
+server.listen(PORT, () => {
+  console.log(`MyWeather web on :${PORT} (build ${BUILD})`);
+  feeds.start();
+  rainAlerts.start();
+});
