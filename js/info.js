@@ -6,7 +6,7 @@ import { WEB_PROXY } from "./route.js";
 
 export const HISTORY = [
   {
-    version: "1.27",
+    version: "1.30",
     date: "29 Nov 2026",
     groups: [
       [
