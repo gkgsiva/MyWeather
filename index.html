@@ -62,6 +62,7 @@
           <a href="#cyclonewatch" data-view="cyclonewatch">Cyclone watch</a>
           <a href="#cyclone" data-view="cyclone">Cyclones</a>
           <a href="#weatherunion" data-view="weatherunion">Neighbourhood weather</a>
+          <a href="#wulist" data-view="wulist">Weather Union stations</a>
         </div>
       </div>
       <div class="menu-group">
@@ -2473,6 +2474,41 @@
           Weather Union puts small automatic weather stations in city neighbourhoods. The app reads them every hour
           through GitHub (so the access key stays off your phone) and shows each locality's own station. Some are rain gauges only (no temperature, humidity or wind). Rain is the rate now (mm/h) and the total so far today. These are not
           official IMD readings. Use Share (top right of the card) to send it as a picture.
+        </p>
+      </section>
+
+      <section id="view-wulist" class="view" hidden>
+        <h2>Weather Union stations</h2>
+        <form class="controls" onsubmit="return false">
+          <label>Area
+            <select id="wl-scope"></select>
+          </label>
+          <label>Show
+            <select id="wl-type">
+              <option value="all">All</option>
+              <option value="1">Weather stations</option>
+              <option value="2">Rain gauges only</option>
+              <option value="wet">Raining now</option>
+            </select>
+          </label>
+          <label>Find
+            <input id="wl-find" type="search" placeholder="Locality or city" autocomplete="off" />
+          </label>
+        </form>
+        <p id="wl-status" class="status" aria-live="polite"></p>
+        <div data-share="Weather Union stations" data-share-from="wl-sub">
+          <div class="sc-card">
+            <header class="sc-banner">
+              <p class="sc-title">Weather Union stations</p>
+              <p id="wl-sub" class="sc-sub"></p>
+            </header>
+            <ul id="wl-rows" class="wu-rows"></ul>
+            <p class="sc-source">Data: Weather Union (weatherunion.com), the Zomato weather network</p>
+          </div>
+        </div>
+        <p class="note">
+          Every Weather Union station and rain gauge the app reads, with its last reading. For the hottest, coolest
+          and wettest areas and a 24-hour chart, open <a href="#weatherunion">Neighbourhood weather</a>.
         </p>
       </section>
 

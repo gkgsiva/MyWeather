@@ -296,6 +296,9 @@ secret and is skipped without it.
 
 The same list is on the app's **Info** screen (`js/info.js`); keep the two in step.
 
+### v1.25 (29 Nov 2026)
+- **Weather Union stations list** (`#wulist`, Radar & sky menu, `js/wulist.js`): one plain list of every Weather Union station and rain gauge from `latest.json`, with Chennai / Whole Tamil Nadu, a kind filter (all, weather stations, rain gauges, raining now), a name search and Share.
+
 ### v1.24 (29 Nov 2026)
 - **Map tiles on the web version**: the page sets `Referrer-Policy: no-referrer`, so tile.openstreetmap.org got no Referer and answered "403 Access blocked" (its tile usage policy). Every OSM `L.tileLayer` now sets `referrerPolicy: "origin"` (per-tile, overrides the page policy); everything else stays `no-referrer`.
 

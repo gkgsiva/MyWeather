@@ -6,6 +6,18 @@ import { WEB_PROXY } from "./route.js";
 
 export const HISTORY = [
   {
+    version: "1.25",
+    date: "29 Nov 2026",
+    groups: [
+      [
+        "Weather Union",
+        [
+          "**Weather Union stations list** (Radar & sky menu). One plain list of every Weather Union station and rain gauge the app reads, with its last reading. Choose Chennai or Whole Tamil Nadu, show only weather stations, rain gauges or the ones raining now, or search by name. Share sends it as a picture.",
+        ],
+      ],
+    ],
+  },
+  {
     version: "1.24",
     date: "29 Nov 2026",
     groups: [
