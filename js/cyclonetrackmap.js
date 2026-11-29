@@ -25,7 +25,7 @@ export async function drawTrackMap(storm, fc, pts) {
     if (!map) {
       L = await loadLeaflet();
       map = L.map($("cw-tr-map"), { zoomControl: true, attributionControl: true, minZoom: 3, maxZoom: 10 }).setView([14, 84], 5);
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { referrerPolicy: "origin",
         maxZoom: 19,
         attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       }).addTo(map);

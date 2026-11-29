@@ -140,7 +140,7 @@ export const isDark = () => {
 // User-Agent, as OpenStreetMap's tile policy asks. Dark mode inverts them.
 // Used by the flood and wind maps too.
 export function addTiles(L, map, box) {
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { referrerPolicy: "origin",
     maxZoom: 19,
     attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   }).addTo(map);

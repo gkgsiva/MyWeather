@@ -217,7 +217,7 @@ const valueOf = (r) => (showPick.value === "hour" ? r[hours[lastHourIndex()]] : 
 function setTiles() {
   box.classList.toggle("dark-tiles", isDark());
   if (tiles) return;
-  tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { referrerPolicy: "origin",
     maxZoom: 18,
     attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · gauges: TN-SMART',
   }).addTo(map);

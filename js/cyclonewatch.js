@@ -675,7 +675,7 @@ async function ensureMap() {
   L = await loadLeaflet();
   const box = $("cw-map");
   map = L.map(box, { zoomControl: true, attributionControl: true, minZoom: 4, maxZoom: 10 }).setView([14, 84], 5);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { referrerPolicy: "origin",
     maxZoom: 19,
     attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · Tracks: IMD, NHC, JTWC',
   }).addTo(map);
@@ -1121,7 +1121,7 @@ async function drawWorldMap(list) {
   }
   if (!worldMap) {
     worldMap = L.map($("cw-worldmap"), { zoomControl: false, attributionControl: true, minZoom: 1, maxZoom: 5, worldCopyJump: true }).setView([10, 80], 1);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(worldMap);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { referrerPolicy: "origin", maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(worldMap);
     worldLayer = L.layerGroup().addTo(worldMap);
   }
   worldLayer.clearLayers();

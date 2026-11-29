@@ -6,6 +6,18 @@ import { WEB_PROXY } from "./route.js";
 
 export const HISTORY = [
   {
+    version: "1.24",
+    date: "29 Nov 2026",
+    groups: [
+      [
+        "Fixes",
+        [
+          "**Maps show again in the web version.** OpenStreetMap was refusing the map tiles on the website (\"Access blocked\") because the page told the browser never to say which site it was. The map pictures now send the site's address, as OpenStreetMap's rules ask. Nothing changes in how other data is fetched.",
+        ],
+      ],
+    ],
+  },
+  {
     version: "1.23",
     date: "26 Nov 2026",
     groups: [

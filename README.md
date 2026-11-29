@@ -296,6 +296,9 @@ secret and is skipped without it.
 
 The same list is on the app's **Info** screen (`js/info.js`); keep the two in step.
 
+### v1.24 (29 Nov 2026)
+- **Map tiles on the web version**: the page sets `Referrer-Policy: no-referrer`, so tile.openstreetmap.org got no Referer and answered "403 Access blocked" (its tile usage policy). Every OSM `L.tileLayer` now sets `referrerPolicy: "origin"` (per-tile, overrides the page policy); everything else stays `no-referrer`.
+
 ### v1.23 (26 Nov 2026)
 - **Web version for Heroku** (`server.js`, `Procfile`, `js/webproxy.js`, `sw.js`, `manifest.webmanifest`): a dependency-free Node server hosts the app and proxies what a browser can't read (see *Web version (Heroku)* below). Works as an iPhone/Android home-screen app (manifest, icons, service worker). The Android app is unchanged.
 
