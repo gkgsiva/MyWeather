@@ -162,10 +162,15 @@ if not [r for r in readings if r["region"] == "chennai"]:
     sys.exit(1)
 fresh = list(readings)
 if not with_other:
-    readings += prev_other  # not read this run: keep the last ones
+    # Not read this run: keep the last ones, with the time they were read.
+    for r in prev_other:
+        r.setdefault("at", prev.get("at"))
+    readings += prev_other
 
 now = datetime.now(IST)
 latest = {"at": now.isoformat(timespec="minutes"), "readings": readings, "errors": errors}
+for r in fresh:
+    r["at"] = latest["at"]
 json.dump(latest, open(os.path.join(out, "latest.json"), "w"), separators=(",", ":"))
 
 hist = jload("history.json", {"areas": {}})

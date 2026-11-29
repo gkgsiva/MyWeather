@@ -11,6 +11,17 @@ const $ = (id) => document.getElementById(id);
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 let data = null;
 
+// "3 h ago" style age of a reading (its own time, else the file's).
+function ago(r) {
+  const t = Date.parse(r.at || data.at);
+  if (!Number.isFinite(t)) return "";
+  const m = Math.max(0, Math.round((Date.now() - t) / 60000));
+  if (m < 2) return "just now";
+  if (m < 90) return `${m} min ago`;
+  const h = Math.round(m / 60);
+  return h < 36 ? `${h} h ago` : `${Math.round(h / 24)} days ago`;
+}
+
 function render() {
   const q = $("wl-find").value.trim().toLowerCase();
   const type = $("wl-type").value;
@@ -28,9 +39,18 @@ function render() {
     li.className = `wu-row${wuRaining(r) ? " wu-wet" : ""}`;
     li.innerHTML = `<b class="wu-name"></b><span class="wu-t"></span><span class="wu-m"></span>`;
     li.querySelector(".wu-name").textContent = r.name;
-    li.querySelector(".wu-t").textContent = isNum(r.temp) ? `${toTemp(r.temp).toFixed(1)}${tempUnit()}` : "–";
-    const kind = r.dev === 2 ? "Rain gauge" : "Weather station";
-    li.querySelector(".wu-m").textContent = `${kind} · ${isNum(r.humidity) ? Math.round(r.humidity) + "%" : "–"} · ${wuRainTxt(r)}`;
+    const gauge = r.dev === 2;
+    const t = li.querySelector(".wu-t");
+    if (isNum(r.temp)) t.textContent = `${toTemp(r.temp).toFixed(1)}${tempUnit()}`;
+    else {
+      // A rain gauge only measures rain; a weather station with nothing is offline.
+      t.textContent = gauge ? "Rain gauge" : "Not reporting";
+      t.classList.add("wu-none");
+    }
+    const parts = [gauge ? "Rain gauge" : "Weather station"];
+    if (isNum(r.humidity)) parts.push(Math.round(r.humidity) + "%");
+    parts.push(wuRainTxt(r), ago(r));
+    li.querySelector(".wu-m").textContent = parts.filter(Boolean).join(" · ");
     ul.append(li);
   }
   if (data && !list.length) say("No locality matches.");
@@ -46,7 +66,8 @@ async function load() {
   say("Loading Weather Union readings…");
   try {
     data = await loadWuLatest();
-    say(`Updated ${when(Date.parse(data.at))}.`);
+    const old = Date.now() - Date.parse(data.at) > 3 * 3600000;
+    say(`Updated ${when(Date.parse(data.at))}.${old ? " These readings are several hours old: Weather Union's data is refreshed by a scheduled job that can run late." : ""}`);
     render();
   } catch (e) {
     say(`Couldn't load Weather Union readings (${e.message}).`, true);

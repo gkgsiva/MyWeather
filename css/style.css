@@ -1885,6 +1885,7 @@ table.cw-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; fon
 .wu-row { display: grid; grid-template-columns: 1fr auto; column-gap: 8px; padding: 6px 4px; border-top: 1px solid var(--border); }
 .wu-row .wu-name { min-width: 0; }
 .wu-row .wu-t { font-weight: 700; text-align: right; }
+.wu-row .wu-t.wu-none { font-weight: 400; font-size: 0.8rem; color: var(--muted); }
 .wu-row .wu-m { grid-column: 1 / -1; font-size: 0.78rem; color: var(--muted); }
 .wu-row.wu-wet { border-left: 3px solid #1c7ed6; padding-left: 8px; }
 .pin.wu { border-radius: 5px; border: 2px solid var(--wu); box-shadow: 0 0 0 2px #fff, 0 1px 3px rgba(0, 0, 0, 0.4); }
