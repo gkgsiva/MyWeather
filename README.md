@@ -327,6 +327,8 @@ The same list is on the app's **Info** screen (`js/info.js`); keep the two in st
   which writes `weatherunion/latest.json` and `history.json` (48 readings per locality, plus daily rain for 62 days) to the `data` branch.
   The **Station map** (`js/stationmap.js`) draws the areas as purple-edged square pins, and Home has a purple strip (`js/wustrip.js`).
   **Compare stations** (`js/compare.js`) can add one Weather Union area (`#compare?...&wu=Adyar`) as a purple dashed line and a table row.
+  The locality list (ids, names, positions) is read from weatherunion.com's page each run and kept in `localities.json`; API: `/gw/weather/external/v0/get_locality_weather_data`, header `X-Zomato-API-Key`; Chennai hourly, other TN cities every third hour (about 880 of the 1000 daily calls).
+  Wunderground → Manage stations can **find stations near a place** (`js/pwsfind.js`: `js/places.js` geocoding, then api.weather.com `v3/location/near?product=pws`) and **rename** saved stations. `js/scope.js` holds the Chennai / Whole Tamil Nadu choice used by the Station map, Neighbourhood weather and Compare (Chennai = within ~65 km of the city).
 
 ### v1.19 (23 Nov 2026)
 - **Heat trend** (Heat & humidity → Last 30 days): hottest feels-like and air temperature and average humidity of
@@ -346,10 +348,6 @@ The same list is on the app's **Info** screen (`js/info.js`); keep the two in st
 - **Compare two rain gauges.** TN rain gauges has a **Compare** tab: pick two gauges (typing a name, or "Use gauge from
   map") and chart their daily rain for 7 or 30 rain days together, with totals, rainy days and wettest day side by
   side (`js/gaugecompare.js`, days from `js/gaugedays.js`). Shareable.
-- **Neighbourhood weather** (`#weatherunion`, `js/weatherunion.js`): reads `weatherunion/latest.json` and `history.json`
-  from the data branch (written by `weather-union.yml` with the secret `WEATHER_UNION_KEY`; the app never calls Weather
-  Union or holds the key). Areas and points are listed in `scripts/weather_union.py`. Chennai's localities hourly, other TN cities every third hour (about 880 of Weather Union's 1000 daily calls); the locality list (ids, names, positions) is read from weatherunion.com's page each run and kept in `localities.json`; API: `/gw/weather/external/v0/get_locality_weather_data`, header `X-Zomato-API-Key`. Wunderground → Manage stations can **find stations near a place** (`js/pwsfind.js`: `js/places.js` geocoding, then api.weather.com `v3/location/near?product=pws`) and **rename** saved stations. `js/scope.js` holds the Chennai / Whole Tamil Nadu choice used by the Station
-  map, Neighbourhood weather and Compare (Chennai = within ~65 km of the city).
 - **Month card** (`#monthcard`, Rain menu, `js/monthcard.js`): this month's rain vs normal. IMD's monthly rainfall
   figures (`figuresFor("M")` in `js/monsoon.js`: Chennai, KTCC districts, Tamil Nadu, the TN–Puducherry subdivision)
   and TN-SMART's Chennai district mean from the 1st (running total, wettest days; shares Rain records' saved days)
